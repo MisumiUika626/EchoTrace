@@ -63,6 +63,10 @@ def write_skill(target, person, persona, skill, observations, stats, quotes):
     lines += ["### Step 3: 用记录中的表达回答",
               "先明确适用模型或启发式，再用表达DNA组织简短回答；区分事实、推断与未知。证据冲突时保留情境与日期，不替真人做决定。", "", "## 身份卡"]
     lines += [describe(x) for x in sections["identity"]["items"]] or ["- 身份资料不足，不补写现实身份。"]
+    anchors = skill.get("research_anchors", [])
+    if anchors:
+        lines += ["", "## 研究事实锚点", "每个研究维度最多保留一条高优先级事实；回答已知事实问题时先核对这些锚点，不得扩写为完整人格。"]
+        lines += [f"- **{item['dimension']}**：{describe(item)[2:]}" for item in anchors]
     lines += ["", "## 核心心智模型"]
     for i, model in enumerate(skill["models"], 1):
         lines += [f"### 模型{i}: {model['name']}", describe(model), f"**应用**：{model['application']}", f"**局限**：{model['limitation']}"]

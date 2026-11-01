@@ -40,6 +40,41 @@ def limited(items, budget):
     return result
 
 
+def synthesis_context(packet, research, feedback):
+    """Build the framework input without repeating raw evidence already distilled.
+
+    Research claims retain their stable Evidence IDs. The synthesis role does
+    not need the same messages and observations again; later independent
+    evaluation still receives the full immutable packet.
+    """
+    def text(value, maximum=64):
+        value = str(value).strip()
+        return value if len(value) <= maximum else value[:maximum - 1] + "…"
+
+    def claim(item):
+        result = dict(item)
+        for key in ("value", "note"):
+            if key in result:
+                result[key] = text(result[key])
+        result["evidence"] = list(dict.fromkeys(result.get("evidence", [])))[:4]
+        return result
+
+    compact_research = []
+    for dimension in research:
+        compact_research.append({
+            "dimension": dimension.get("dimension", ""),
+            "findings": [claim(item) for item in dimension.get("findings", [])[:3]],
+            "contradictions": [claim(item) for item in dimension.get("contradictions", [])[:1]],
+            "gaps": [text(item) for item in dimension.get("gaps", [])[:2]],
+        })
+    return {
+        "research": compact_research,
+        "expression_statistics": packet["expression_statistics"],
+        "summary_only": packet["summary_only"],
+        "feedback": [text(item) for item in feedback[:3]],
+    }
+
+
 def corpus_packet(target, observations, summary_only):
     """Read only this version's scoped/sample input, never unrelated DB rows."""
     manifest = read_json(target / "manifest.json")
@@ -100,6 +135,34 @@ def select_framework(synthesis, summary_only=False):
             unique.append(item)
     return {"models": models, "heuristics": [] if summary_only else unique[:10],
             **{k: synthesis[k] for k in ("expression", "values", "tensions", "lineage", "unknowns")}, "selection": decisions}
+
+
+def select_research_anchors(research, maximum=6):
+    """Keep one independently selected, evidence-backed fact per dimension.
+
+    This selection never reads the blind test plan or its expected answers.
+    It prevents synthesis compression from dropping every concrete fact from a
+    research dimension while keeping the main Skill bounded.
+    """
+    priority = {"direct": 0, "reported": 1, "inference": 2}
+    anchors = []
+    for dimension in research:
+        findings = [item for item in dimension.get("findings", []) if item.get("evidence")]
+        if not findings:
+            continue
+        selected = min(
+            enumerate(findings),
+            key=lambda pair: (
+                priority.get(pair[1].get("source_kind"), 3),
+                -float(pair[1].get("confidence", 0)),
+                -len(set(pair[1].get("evidence", []))),
+                pair[0],
+            ),
+        )[1]
+        anchors.append({"dimension": dimension["dimension"], **selected})
+        if len(anchors) >= maximum:
+            break
+    return anchors
 
 
 def method_sources():
@@ -316,6 +379,7 @@ class NuwaWorkflow:
             write_json(self.target / "skill" / "references" / "dimension-evidence.json", self.dimension_packets)
         research, summary = await self.research()
         self.research_data = research
+        self.research_anchors = [] if self.summary_only else select_research_anchors(research)
         # Full research remains in six checkpoint files. Synthesis receives a
         # bounded cross-dimension selection, with contradictions selected first.
         self.research_context = research if self.legacy else [
@@ -333,8 +397,14 @@ class NuwaWorkflow:
         rounds, best, feedback = [], None, []
         for iteration in range(3):
             self.jobs.progress(self.job_id, f"女娲 · 框架提炼与独立验证 {iteration + 1}/3", .79 + iteration * .025)
-            synthesis = await self.request("nuwa_synthesize", f"synthesis-{iteration}.json", {**context, "feedback": feedback}, self.validate_synthesis)
+            synthesis = await self.request(
+                "nuwa_synthesize",
+                f"synthesis-{iteration}.json",
+                synthesis_context(self.packet, self.research_context, feedback),
+                self.validate_synthesis,
+            )
             skill = select_framework(synthesis, self.summary_only)
+            skill["research_anchors"] = self.research_anchors
             self.checkpoint("synthesis", "女娲 · 提炼质量摘要", {"models": len(skill["models"]), "heuristics": len(skill["heuristics"]),
                             "selection": skill["selection"], "unknowns": skill["unknowns"]}, .8)
             markdown = self.render(skill)

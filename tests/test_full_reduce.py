@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import httpx
@@ -6,13 +7,16 @@ import pytest
 from echotrace.distill.full_reduce import (
     deduplicate_findings,
     map_chunk,
+    normalize_full_map_evidence_ids,
     plan_reduce_groups,
     reduce_findings,
     validate_findings,
 )
+from echotrace.distill.pipeline import map_request_fingerprint
+from echotrace.distill.planner import full_map_context, stage_context
 from echotrace.distill.radar import timeline_events
 from echotrace.llm.schemas import SCHEMAS
-from echotrace.util import AppError, dumps, read_json
+from echotrace.util import AppError, dumps, read_json, write_json
 from test_large_distill import extraction_job
 
 
@@ -46,6 +50,117 @@ def test_full_map_accepts_open_topic_and_direct_target_evidence():
     validated = validate_findings(parsed, _messages(), {"m000001", "m000002", "m000003"})
 
     assert validated["findings"][0]["topic"] == "自定义开放主题"
+
+
+def test_full_map_context_identifies_named_target_and_other_speaker():
+    context = full_map_context(_messages(), ["m000002"], "111")
+
+    assert context == {
+        "messages": _messages(),
+        "first_coverage_ids": ["m000002"],
+        "target_name": "111",
+        "role_contract": {
+            "them": "目标人物 111",
+            "me": "与目标人物对话的另一位发言人",
+        },
+    }
+    assert stage_context("full_map", _messages(), "111", {}, ["m000002"]) == context
+
+
+async def test_full_map_execution_uses_the_planned_role_contract(app, tmp_path, monkeypatch):
+    captured = {}
+
+    async def fake_call(stage, context, *_args, **_kwargs):
+        captured.update({"stage": stage, "context": context})
+        return {"findings": [_finding()], "open_questions": []}
+
+    monkeypatch.setattr(app.state.llm, "call", fake_call)
+    job_id = extraction_job(app.state)
+
+    result = await map_chunk(app.state.llm, app.state.jobs, job_id, {}, _messages(),
+                             {"m000002"}, tmp_path / "map.json", "same", target_name="111")
+
+    assert result["status"] == "succeeded"
+    assert captured == {
+        "stage": "full_map",
+        "context": full_map_context(_messages(), ["m000002"], "111"),
+    }
+
+
+async def test_full_map_rendered_request_explicitly_names_target_sender_role(app, tmp_path):
+    prompts = []
+
+    def provider(request):
+        body = json.loads(request.content)
+        prompts.append(body["messages"][-1]["content"])
+        output = {"findings": [_finding()], "open_questions": []}
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": dumps(output)}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+        })
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    job_id = extraction_job(app.state)
+
+    result = await map_chunk(app.state.llm, app.state.jobs, job_id, {}, _messages(),
+                             {"m000002"}, tmp_path / "map.json", "same", target_name="111")
+
+    assert result["status"] == "succeeded"
+    assert len(prompts) == 1
+    assert 'sender="them" 明确表示目标人物' in prompts[0]
+    assert 'sender="me" 明确表示与目标人物对话的另一位发言人' in prompts[0]
+    assert '"target_name":"111"' in prompts[0]
+    assert '"them":"目标人物 111"' in prompts[0]
+
+
+def test_full_map_target_name_is_data_even_when_it_looks_like_template_syntax(app):
+    context = full_map_context(_messages(), ["m000002"], "{{context}}")
+
+    rendered = app.state.llm.render("full_map", context)
+
+    assert '"target_name":"{{context}}"' in rendered
+    assert '"them":"目标人物 {{context}}"' in rendered
+
+
+def test_full_map_request_fingerprint_changes_with_role_context():
+    common = ({"model": "fiction"}, "map prompt", "quotes prompt")
+
+    first = map_request_fingerprint(
+        _messages(), *common, full_map_context(_messages(), ["m000002"], "111")
+    )
+    second = map_request_fingerprint(
+        _messages(), *common, full_map_context(_messages(), ["m000002"], "{{context}}")
+    )
+
+    assert first != second
+
+
+def test_full_map_evidence_normalizer_only_repairs_unique_zero_padding_matches():
+    document = {
+        "findings": [
+            _finding(evidence=["m000002", "m00003", "not-an-id", "m99999"]),
+        ],
+        "open_questions": [],
+    }
+
+    corrections = normalize_full_map_evidence_ids(document, {"m000002", "m000003"})
+
+    assert document["findings"][0]["evidence"] == ["m000002", "m000003", "not-an-id", "m99999"]
+    assert corrections == [{
+        "path": "output.findings[0].evidence[1]",
+        "original": "m00003",
+        "corrected": "m000003",
+        "reason": "缺失 Evidence ID 前导零；补齐后唯一命中当前授权范围。",
+    }]
+
+
+def test_full_map_evidence_normalizer_does_not_bypass_duplicate_validation():
+    document = {"findings": [_finding(evidence=["m000002", "m00002"])], "open_questions": []}
+
+    normalize_full_map_evidence_ids(document, {"m000002"})
+
+    with pytest.raises(ValueError, match="重复"):
+        validate_findings(document, _messages(), {"m000002"})
 
 
 def test_open_topic_can_explicitly_feed_timeline(app, imported):
@@ -169,6 +284,64 @@ async def test_full_map_stops_after_one_failed_repair_and_records_failure(app, t
     assert result["status"] == "failed"
     assert result["error"]["code"] == "LLM_OUTPUT_INVALID"
     assert read_json(path) == result
+
+
+async def test_full_map_recovers_exact_saved_review_without_provider_call(app, tmp_path):
+    s = app.state
+    job_id = extraction_job(s)
+    context = full_map_context(_messages(), ["m000002"], "B")
+    suffix = hashlib.sha256(dumps(context).encode()).hexdigest()[:12]
+    review_path = s.db.root / "review" / f"{job_id}-full_map-{suffix}.json"
+    raw = dumps({"findings": [_finding(evidence=["m00002"])], "open_questions": []})
+    write_json(review_path, {
+        "raw": raw,
+        "needs_review": True,
+        "error": "模型输出校验失败：output.findings[0].evidence 引用了未提供或不属于当前人物的消息 ID",
+    })
+    original_review = review_path.read_bytes()
+    s.llm.transport = httpx.MockTransport(lambda _: pytest.fail("must recover locally"))
+    usage_before = s.db.one("SELECT COUNT(*) AS n FROM token_usage WHERE job_id=?", (job_id,))["n"]
+
+    result = await map_chunk(s.llm, s.jobs, job_id, {}, _messages(), {"m000002"},
+                             tmp_path / "map.json", "same")
+
+    assert result["status"] == "succeeded"
+    assert result["output"]["findings"][0]["evidence"] == ["m000002"]
+    assert review_path.read_bytes() == original_review
+    audit = read_json(next((s.db.root / "review").glob("attribution-*.json")))
+    assert audit["stage"] == "full_map"
+    assert audit["corrections"][0]["original"] == "m00002"
+    assert audit["corrections"][0]["corrected"] == "m000002"
+    assert s.db.one("SELECT COUNT(*) AS n FROM token_usage WHERE job_id=?", (job_id,))["n"] == usage_before
+
+
+@pytest.mark.parametrize("case", ["wrong_context", "unrepairable_id"])
+async def test_full_map_does_not_recover_unrelated_or_unrepairable_review(app, tmp_path, case):
+    s = app.state
+    job_id = extraction_job(s)
+    context = full_map_context(_messages(), ["m000002"], "B")
+    review_context = {**context, "different": True} if case == "wrong_context" else context
+    suffix = hashlib.sha256(dumps(review_context).encode()).hexdigest()[:12]
+    evidence = ["m99999"] if case == "unrepairable_id" else ["m00002"]
+    write_json(s.db.root / "review" / f"{job_id}-full_map-{suffix}.json", {
+        "raw": dumps({"findings": [_finding(evidence=evidence)], "open_questions": []}),
+        "needs_review": True,
+        "error": "模型输出校验失败：output.findings[0].evidence 引用了未提供或不属于当前人物的消息 ID",
+    })
+    calls = []
+
+    def provider(request):
+        calls.append(request)
+        return httpx.Response(401)
+
+    s.llm.transport = httpx.MockTransport(provider)
+    result = await map_chunk(s.llm, s.jobs, job_id, {}, _messages(), {"m000002"},
+                             tmp_path / "map.json", "same")
+
+    assert result["status"] == "failed"
+    assert result["error"]["code"] == "LLM_AUTH_FAILED"
+    assert len(calls) == 1
+    assert not list((s.db.root / "review").glob("attribution-*.json"))
 
 
 def _many_findings(count=36):

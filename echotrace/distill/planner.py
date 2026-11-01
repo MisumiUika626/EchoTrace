@@ -27,9 +27,22 @@ class FullPlan:
     planner_version: str = PLANNER_VERSION
 
 
+def full_map_context(messages, owned_ids, target_name):
+    target = str(target_name or "").strip()
+    return {
+        "messages": messages,
+        "first_coverage_ids": list(owned_ids or []),
+        "target_name": target,
+        "role_contract": {
+            "them": f"目标人物 {target}".rstrip(),
+            "me": "与目标人物对话的另一位发言人",
+        },
+    }
+
+
 def stage_context(stage, views, target_name, settings, owned_ids=None):
     if stage == "full_map":
-        return {"messages": views, "first_coverage_ids": list(owned_ids or [])}
+        return full_map_context(views, owned_ids, target_name)
     if stage == "extract_quotes":
         return {"messages": views, "target": "them"}
     raise AppError("INVALID_PROMPT", "完整分片规划只支持观察与语录阶段。")

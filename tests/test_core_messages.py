@@ -105,6 +105,30 @@ def test_qq_txt_preserves_media_placeholder_as_message_body(tmp_path: Path):
     assert rows[0]["text"] == "[图片]"
 
 
+def test_qce_json_system_flag_normalizes_to_system_kind(tmp_path: Path):
+    import json
+
+    path = tmp_path / "system.jsonl"
+    path.write_text(
+        json.dumps(
+            {
+                "id": "system-1",
+                "timestamp": 1,
+                "sender": {"name": "系统消息"},
+                "content": "提示",
+                "system": True,
+            },
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    [message] = list(parse_file(path))
+
+    assert message["kind"] == "system"
+
+
 def test_fresh_schema_exposes_canonical_message_and_source_fields(tmp_path: Path):
     db = Database(tmp_path / "fresh")
 

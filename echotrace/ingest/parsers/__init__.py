@@ -88,7 +88,9 @@ def normalize(row):
             kinds.append("json")
     text = "".join(parts) if parts else str(content or "")
     kind = row.get("kind") or ("text" if "text" in kinds else next(iter(kinds), "text"))
-    if "撤回了一条消息" in text or row.get("recalled"):
+    if row.get("system"):
+        kind = "system"
+    elif "撤回了一条消息" in text or row.get("recalled"):
         kind = "recall"
     if kind not in {"text", "image", "emoji", "voice", "video", "file", "recall", "system", "json", "reply"}:
         kind = "json"

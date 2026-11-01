@@ -1,8 +1,10 @@
+import json
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from echotrace.util import dumps
+from echotrace.util import AppError, dumps
 from test_workflow import finish
 
 
@@ -99,3 +101,69 @@ async def test_output_limit_relaxation_still_rejects_a_different_model(app, impo
     result = s.jobs.get(job["id"])
     assert result["status"] == "failed" and "检查点不一致" in result["error"]
     assert len(model.calls) == before
+
+
+@pytest.mark.parametrize("retry_result", ["length", "invalid_json"])
+async def test_nuwa_synthesis_compact_retry_is_bounded_and_never_accepts_partial_json(
+    app, model, retry_result
+):
+    state = app.state
+    state.config.update({"llm": {"max_tokens": 8_192}})
+    before = set((state.db.root / "review").glob("*nuwa_synthesize*.json"))
+    calls = 0
+
+    def provider(request):
+        nonlocal calls
+        response = model(request)
+        body = response.json()
+        calls += 1
+        if calls == 2:
+            sent = json.loads(request.content)
+            assert len(sent["messages"]) == 2
+            assert "从头完整重生成" in sent["messages"][-1]["content"]
+            assert "5–10启发式" not in sent["messages"][-1]["content"]
+        if calls == 1 or retry_result == "length":
+            body["choices"][0]["finish_reason"] = "length"
+            body["usage"] = {
+                "prompt_tokens": 2_000,
+                "completion_tokens": 8_192,
+                "total_tokens": 10_192,
+                "completion_tokens_details": {"reasoning_tokens": 7_000},
+            }
+        elif retry_result == "invalid_json":
+            body["choices"][0]["message"]["content"] = '{"candidates":['
+        return httpx.Response(200, json=body)
+
+    state.llm.transport = httpx.MockTransport(provider)
+    context = {
+        "research": [{
+            "findings": [{
+                "value": "虚构结论",
+                "evidence": ["m000001"],
+                "inferred": False,
+                "confidence": 0.7,
+                "note": "",
+                "source_kind": "direct",
+            }],
+            "contradictions": [],
+            "gaps": [],
+        }],
+        "expression_statistics": {},
+        "summary_only": False,
+        "feedback": [],
+    }
+
+    with pytest.raises(AppError) as caught:
+        await state.llm.call("nuwa_synthesize", context, {"m000001"})
+
+    assert calls == 2
+    assert caught.value.code == ("LLM_OUTPUT_TRUNCATED" if retry_result == "length" else "LLM_OUTPUT_INVALID")
+    reviews = set((state.db.root / "review").glob("*nuwa_synthesize*.json")) - before
+    assert len(reviews) == 1
+    diagnostic = json.loads(next(iter(reviews)).read_text(encoding="utf-8"))
+    assert diagnostic["needs_review"] is True
+    if retry_result == "length":
+        assert diagnostic["error"] == "LLM_OUTPUT_TRUNCATED"
+        assert diagnostic["usage"]["completion_tokens_details"]["reasoning_tokens"] == 7_000
+    else:
+        assert "JSON" in diagnostic["error"]

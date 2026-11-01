@@ -40,7 +40,7 @@ export const t = {
   idleHint: '要不要帮你想一句？', dismiss: '暂时不用', versionTitle: '每一次理解，都有迹可循', versionNote: '增量蒸馏复用未变化的分片，回滚保留所有版本与原始聊天。',
   active: '当前版本', rollback: '回滚到此版本', rollbackConfirm: '切换当前档案到此版本？原始消息与其他版本仍保留。', compare: '比较版本', noVersions: '完成首次蒸馏后，这里会留下第一个版本。',
   jobsTitle: '正在发生的事', jobsSub: '长任务可以留在后台运行。中断后，从保存的检查点继续。', jobEmpty: '暂无任务', queued: '等待执行', running: '进行中', paused: '已暂停', succeeded: '已完成', failed: '需要处理', cancelled: '已取消',
-  resume: '继续', resumeBudget: '增加预算并继续', pause: '暂停', viewPerson: '查看人物', jobImport: '导入记录', jobDistill: '人物蒸馏', jobQce: 'QQ 导出',
+  resume: '继续', resumeBudget: '增加预算并继续', pause: '暂停', viewPerson: '查看人物', qualityFailures: '未通过原因', jobImport: '导入记录', jobDistill: '人物蒸馏', jobQce: 'QQ 导出',
   extraBudget: '本次追加预算（token）', newTotalBudget: '追加后总预算', extraBudgetRange: '请输入 1–100,000,000 的整数。', extraBudgetHint: '1,000,000 = 100 万 token。追加到任务总预算，不改变模型单次输出上限。', totalBudget: '总预算',
   qceTitle: '把 QQ 里的记忆，带回本机', qceSub: '通过本机 qq-chat-exporter 导出私聊，完成后自动导入人物档案。',
   qceMissing: '先连接你的 QQ 导出工具', qceGuide: 'qq-chat-exporter 是第三方开源工具（GPL-3.0）。EchoTrace 仅通过本机接口连接，不内置或分发它的程序。',

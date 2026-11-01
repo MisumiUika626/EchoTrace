@@ -271,6 +271,12 @@ async def test_degraded_nuwa_records_incomplete_and_stops_formal_publish(app, im
     assert formal["complete"] is False
     assert formal["gates"]["nuwa_quality"] is False
     assert read_json(target / "metadata.json")["complete"] is False
+    failures = app.state.jobs.get(job_id)["result"]["quality_failures"]
+    assert failures
+    assert all(set(item) == {"name", "reason"} for item in failures)
+    assert any(item["name"] == "known1" for item in failures)
+    assert all("evidence" not in item["reason"].casefold() and "raw" not in item["reason"].casefold()
+               for item in failures)
     assert app.state.db.one(
         "SELECT COUNT(*) AS n FROM personas WHERE contact_id=?", (contact_id,)
     )["n"] == 0

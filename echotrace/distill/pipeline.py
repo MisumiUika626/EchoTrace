@@ -12,7 +12,7 @@ from echotrace.distill.extraction import extract
 from echotrace.distill.full_reduce import map_chunk, reduce_findings
 from echotrace.distill.nuwa import NuwaWorkflow
 from echotrace.distill.persona import person, read_quotes
-from echotrace.distill.planner import PLANNER_VERSION, budgets_for_views, plan_full_chunks
+from echotrace.distill.planner import PLANNER_VERSION, budgets_for_views, full_map_context, plan_full_chunks
 from echotrace.distill.radar import score, timeline_events
 from echotrace.distill.skill_writer import write_skill
 from echotrace.ingest.canonical import canonical_messages, message_fingerprint, model_message
@@ -21,6 +21,41 @@ from echotrace.llm.client import estimate_tokens
 from echotrace.rag.indexer import from_model, rebuild
 from echotrace.stats import calculate
 from echotrace.util import AppError, atomic_write, dumps, finish_thread, now, read_json, write_json
+
+
+def map_request_fingerprint(input_messages, parameters, map_prompt, quotes_prompt, full_context=None):
+    request_data = full_context if full_context is not None else input_messages
+    return hashlib.sha256(dumps([request_data, parameters, map_prompt, quotes_prompt]).encode()).hexdigest()
+
+
+def nuwa_quality_failures(target, quality, report):
+    """Return bounded, non-corpus diagnostics safe for the jobs API."""
+    failures = []
+
+    def add(name, reason):
+        item = {"name": str(name).strip()[:60], "reason": str(reason).strip()[:160]}
+        if item["name"] and item not in failures:
+            failures.append(item)
+
+    for check in quality.get("checks", []):
+        if isinstance(check, dict) and check.get("passed") is False:
+            add(check.get("name", "格式检查"), "未通过本地格式检查。")
+    for check in quality.get("validation", []):
+        if not isinstance(check, dict) or check.get("passed") is not False:
+            continue
+        check_id = check.get("id", "语义检查")
+        if check_id == "model-coverage":
+            add("心智模型覆盖", f"{int(report.get('models', 0))} 个模型通过三重检验；标准范围 3–7。")
+        else:
+            add(check_id, "未通过独立语义验证。")
+    skill = target / "skill/SKILL.md"
+    current_hash = hashlib.sha256(skill.read_bytes()).hexdigest() if skill.is_file() else None
+    expected_hash = report.get("validation", {}).get("skill_sha256")
+    if expected_hash != current_hash:
+        add("Skill 哈希一致性", "当前 Skill 与完成语义验证时的版本不一致。")
+    if not failures and report.get("status") != "passed":
+        add("Nuwa 质量状态", "Nuwa 质量状态未达到 passed。")
+    return failures[:12]
 
 
 def checkpoint_parameters(path, current, message):
@@ -496,16 +531,20 @@ class Pipeline:
                                    "完整分片的 Prompt、预算或模型容量已变化，已在发送前停止。")
             input_messages = messages if send_raw else summary_messages(messages)
             map_prompt = self.llm.template("full_map" if full_mode else "distill_chunk")
-            fingerprint = hashlib.sha256(dumps([input_messages, parameters, map_prompt, self.llm.template("extract_quotes")]).encode()).hexdigest()
+            descriptor = manifest["chunk_descriptors"][manifest["chunks"].index(filename)] if full_mode else None
+            owned_ids = {messages[index]["id"] for index in descriptor["new_indexes"]} if descriptor else set()
+            map_context = full_map_context(input_messages, sorted(owned_ids), contact["display_name"]) if full_mode else None
+            fingerprint = map_request_fingerprint(
+                input_messages, parameters, map_prompt, self.llm.template("extract_quotes"), map_context
+            )
             cache = root / "cache" / (fingerprint + ".json")
             checkpoint = target / "chunks" / filename
             result = read_json(checkpoint) or read_json(cache)
             if not result:
                 if full_mode:
-                    descriptor = manifest["chunk_descriptors"][manifest["chunks"].index(filename)]
-                    owned_ids = {messages[index]["id"] for index in descriptor["new_indexes"]}
                     state = await map_chunk(self.llm, self.jobs, job_id, payload, input_messages,
-                                            owned_ids, target / "chunks" / (filename + ".map.json"), fingerprint)
+                                            owned_ids, target / "chunks" / (filename + ".map.json"), fingerprint,
+                                            target_name=contact["display_name"])
                     map_states[filename] = state
                     if state["status"] != "succeeded":
                         completed += 1
@@ -677,6 +716,12 @@ class Pipeline:
                     "canonical Skill 引用的 Evidence 不在本次授权便携范围内。",
                 )
             elif not canonical["gates"]["nuwa_quality"]:
+                self.jobs.progress(
+                    job_id,
+                    "Nuwa 质量门禁未通过",
+                    .94,
+                    quality_failures=nuwa_quality_failures(target, quality, report),
+                )
                 completion_error = AppError(
                     "NUWA_QUALITY_INCOMPLETE",
                     "Nuwa 格式、语义状态或 Skill 哈希门禁未通过；候选诊断已保留但未发布。",

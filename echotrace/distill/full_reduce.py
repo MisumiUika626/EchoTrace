@@ -4,11 +4,38 @@ from copy import deepcopy
 
 from echotrace.llm.budget import plan_request_budget
 from echotrace.llm.client import build_request
+from echotrace.distill.planner import full_map_context
 from echotrace.util import AppError, dumps, read_json, write_json
 
 
 def _speaker(message):
     return message.get("sender")
+
+
+def normalize_full_map_evidence_ids(document, allowed_ids):
+    """Repair only unambiguous missing zero-padding in structured Evidence IDs."""
+    allowed = set(allowed_ids)
+    corrections = []
+    for field in ("findings", "contradictions"):
+        for item_index, item in enumerate(document.get(field, [])):
+            evidence = item.get("evidence", [])
+            for evidence_index, original in enumerate(evidence):
+                if original in allowed or not isinstance(original, str) or not original.startswith("m"):
+                    continue
+                digits = original[1:]
+                if not digits.isdigit() or not digits or len(digits) >= 6:
+                    continue
+                corrected = "m" + digits.zfill(6)
+                if corrected not in allowed:
+                    continue
+                evidence[evidence_index] = corrected
+                corrections.append({
+                    "path": f"output.{field}[{item_index}].evidence[{evidence_index}]",
+                    "original": original,
+                    "corrected": corrected,
+                    "reason": "缺失 Evidence ID 前导零；补齐后唯一命中当前授权范围。",
+                })
+    return corrections
 
 
 def validate_findings(document, messages, allowed_ids, owned_ids=None):
@@ -62,7 +89,7 @@ def deduplicate_findings(items):
     return result
 
 
-async def map_chunk(llm, jobs, job_id, payload, messages, owned_ids, path, fingerprint):
+async def map_chunk(llm, jobs, job_id, payload, messages, owned_ids, path, fingerprint, target_name="B"):
     """Run a full Map request with one repair opportunity and durable state."""
     saved = read_json(path)
     if saved and saved.get("fingerprint") == fingerprint and saved.get("status") == "succeeded":
@@ -71,11 +98,12 @@ async def map_chunk(llm, jobs, job_id, payload, messages, owned_ids, path, finge
     try:
         output = await llm.call(
             "full_map",
-            {"messages": messages, "first_coverage_ids": sorted(owned_ids)},
+            full_map_context(messages, sorted(owned_ids), target_name),
             allowed_ids,
             job_id,
             payload,
             lambda document: validate_findings(document, messages, allowed_ids, owned_ids),
+            normalizer=lambda document: normalize_full_map_evidence_ids(document, allowed_ids),
             max_attempts=2,
         )
         result = {"fingerprint": fingerprint, "status": "succeeded", "output": output}

@@ -7,9 +7,10 @@ import httpx
 
 from conftest import claim
 from echotrace.distill.canonical_skill import REQUIRED_CANONICAL_FILES, validate_canonical_skill
-from echotrace.distill.nuwa import DIMENSIONS, select_framework
+from echotrace.distill.nuwa import DIMENSIONS, select_framework, select_research_anchors, synthesis_context
 from echotrace.distill.persona import active_dir
 from echotrace.distill.skill_writer import citation_ids
+from echotrace.llm.client import estimate_tokens
 from echotrace.llm.nuwa_skill import DOCUMENTS, load_nuwa_skill
 from echotrace.util import AppError, read_json, write_json
 from test_workflow import finish
@@ -32,6 +33,49 @@ def test_three_tests_downgrade_repeated_scene_and_discard_unfounded_candidate():
     assert len(selected["models"]) == 1 and len(selected["heuristics"]) == 1
     anonymous = select_framework(synthesis, summary_only=True)
     assert anonymous["models"] == anonymous["heuristics"] == []
+
+
+def test_research_anchors_keep_one_strong_direct_finding_per_dimension():
+    weak = {**claim([1], "推断条目"), "source_kind": "inference", "inferred": True, "note": "样本有限"}
+    direct = {**claim([2, 3], "直接事实"), "source_kind": "direct", "confidence": .9}
+    lower = {**claim([4], "较低置信直接事实"), "source_kind": "direct", "confidence": .6}
+    reported = {**claim([5], "转述事实"), "source_kind": "reported", "inferred": True, "note": "未经独立核实"}
+    research = [
+        {"dimension": "身份", "findings": [weak, lower, direct], "contradictions": [], "gaps": []},
+        {"dimension": "他者", "findings": [weak, reported], "contradictions": [], "gaps": []},
+    ]
+
+    anchors = select_research_anchors(research)
+
+    assert [(x["dimension"], x["value"]) for x in anchors] == [
+        ("身份", "直接事实"),
+        ("他者", "转述事实"),
+    ]
+    assert anchors[0]["evidence"] == [2, 3]
+
+
+def test_synthesis_context_bounds_each_research_dimension_without_dropping_categories():
+    def item(index):
+        return {
+            **claim([index + 1], ("具体研究结论" + str(index)) * 40),
+            "source_kind": "direct",
+        }
+
+    research = [{
+        "dimension": label,
+        "findings": [item(index) for index in range(12)],
+        "contradictions": [item(index + 20) for index in range(8)],
+        "gaps": [("信息缺口" + str(index)) * 40 for index in range(10)],
+    } for _, label in DIMENSIONS]
+
+    context = synthesis_context(
+        {"expression_statistics": {}, "summary_only": False}, research, ["修复建议" * 100]
+    )
+
+    assert all(1 <= len(x["findings"]) <= 3 for x in context["research"])
+    assert all(1 <= len(x["contradictions"]) <= 1 for x in context["research"])
+    assert all(1 <= len(x["gaps"]) <= 2 for x in context["research"])
+    assert estimate_tokens(context) < 6_000
 
 
 def test_distributed_app_uses_bundled_nuwa_without_local_skill(tmp_path, monkeypatch):
@@ -140,6 +184,17 @@ async def test_research_artifacts_and_blind_independent_validation(app, imported
         targets = {m["id"] for m in ctx["evidence_messages"] if m["sender"] == "them"}
         assert targets and any(set(ob["evidence"]) <= targets for ob in ctx["observations"])
     for stage, ctx in calls:
+        if stage == "NuwaSynthesis":
+            assert set(ctx) == {"research", "expression_statistics", "summary_only", "feedback"}
+            assert "observations" not in ctx and "evidence_messages" not in ctx
+            research_ids = {
+                evidence_id
+                for dimension in ctx["research"]
+                for field in ("findings", "contradictions")
+                for item in dimension[field]
+                for evidence_id in item["evidence"]
+            }
+            assert research_ids
         if stage == "NuwaResponses":
             assert set(ctx) == {"skill_markdown", "questions"}
             assert all(set(q) == {"id", "question"} for q in ctx["questions"])
@@ -157,6 +212,9 @@ async def test_research_artifacts_and_blind_independent_validation(app, imported
     assert set(report["checkpoints"]) == {"research", "synthesis", "validation"}
     assert {r["perspective"] for r in report["refinement"]["reviews"]} == {"optimizer", "creator"}
     assert report["validation"]["skill_sha256"] == hashlib.sha256((root / "skill/SKILL.md").read_bytes()).hexdigest()
+    skill_markdown = (root / "skill/SKILL.md").read_text(encoding="utf-8")
+    assert "## 研究事实锚点" in skill_markdown
+    assert all(label in skill_markdown for _, label in DIMENSIONS)
     for filename, _ in DIMENSIONS:
         text = (root / "skill/references/research" / filename).read_text(encoding="utf-8")
         assert "信息缺口" in text and "evidence:" in text
@@ -270,6 +328,63 @@ async def test_semantic_failures_stop_after_two_repairs_and_format_recheck_prese
         quality = (await client.post(f"/api/contacts/{cid}/skill/quality-check")).json()["data"]
         assert quality["passed"] and not quality["semantic_passed"]
         assert any(not c["passed"] for c in quality["validation"])
+
+
+async def test_third_synthesis_length_gets_one_compact_full_regeneration(app, imported, model):
+    cid, _ = imported
+    state = app.state
+    synthesis_calls = 0
+    evaluation_calls = 0
+
+    def provider(request):
+        nonlocal synthesis_calls, evaluation_calls
+        response = model(request)
+        body = response.json()
+        stage, _, sent = model.calls[-1]
+        if stage == "NuwaEvaluation":
+            evaluation_calls += 1
+            if evaluation_calls <= 2:
+                output = json.loads(body["choices"][0]["message"]["content"])
+                output["checks"][0].update(passed=False, reason="模拟前两轮失败以进入第三轮")
+                output["improvements"] = ["只保留证据充分且互不重复的条目"]
+                body["choices"][0]["message"]["content"] = json.dumps(output, ensure_ascii=False)
+        if stage == "NuwaSynthesis":
+            synthesis_calls += 1
+            if synthesis_calls == 3:
+                body["choices"][0]["finish_reason"] = "length"
+                body["usage"] = {
+                    "prompt_tokens": 20_000,
+                    "completion_tokens": 8_192,
+                    "total_tokens": 28_192,
+                    "completion_tokens_details": {"reasoning_tokens": 6_982},
+                }
+            if synthesis_calls == 4:
+                retry = sent["messages"][-1]
+                assert retry["role"] == "user"
+                assert "从头完整重生成" in retry["content"]
+                assert "不要续写或修补截断内容" in retry["content"]
+                assert "candidates 不超过3项" in retry["content"]
+                assert "30个中文字符以内" in retry["content"]
+                assert len(sent["messages"]) == 2
+                assert "5–10启发式" not in retry["content"]
+                assert sent["max_tokens"] == 8_192
+        return httpx.Response(200, json=body)
+
+    state.config.update({"llm": {"max_tokens": 8_192}})
+    state.llm.transport = httpx.MockTransport(provider)
+    await finish(state, state.jobs.create("distill", {
+        "contact_id": cid,
+        "consent": True,
+        "token_limit": 2_000_000,
+        "mode": "full",
+        "send_raw": True,
+    }))
+
+    assert synthesis_calls == 4
+    target = active_dir(state.db, cid)
+    synthesis = read_json(target / "nuwa/synthesis-2.json")
+    assert synthesis is not None
+    assert set(synthesis["candidates"][0]["evidence"])
 
 
 async def test_summary_mode_delivers_honest_degraded_framework(app, imported, model):
