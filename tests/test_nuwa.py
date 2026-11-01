@@ -7,7 +7,7 @@ import httpx
 
 from conftest import claim
 from echotrace.distill.canonical_skill import REQUIRED_CANONICAL_FILES, validate_canonical_skill
-from echotrace.distill.nuwa import DIMENSIONS, select_framework, select_research_anchors, synthesis_context
+from echotrace.distill.nuwa import DIMENSIONS, select_framework, select_research_anchors, synthesis_context, synthesis_feedback
 from echotrace.distill.persona import active_dir
 from echotrace.distill.skill_writer import citation_ids
 from echotrace.llm.client import estimate_tokens
@@ -72,10 +72,66 @@ def test_synthesis_context_bounds_each_research_dimension_without_dropping_categ
         {"expression_statistics": {}, "summary_only": False}, research, ["修复建议" * 100]
     )
 
-    assert all(1 <= len(x["findings"]) <= 3 for x in context["research"])
+    assert all(len(x["findings"]) >= 3 for x in context["research"])
     assert all(1 <= len(x["contradictions"]) <= 1 for x in context["research"])
     assert all(1 <= len(x["gaps"]) <= 2 for x in context["research"])
-    assert estimate_tokens(context) < 6_000
+    assert estimate_tokens(context["research"]) <= 11_000
+
+
+def test_synthesis_context_uses_later_research_when_budget_allows():
+    research = [{"dimension": label, "findings": [
+        {**claim([index + 1], f"虚构观察 {index}"), "source_kind": "direct"}
+        for index in range(8)], "contradictions": [], "gaps": []}
+        for _, label in DIMENSIONS]
+
+    context = synthesis_context({"expression_statistics": {}, "summary_only": False}, research, [])
+
+    assert all(len(dimension["findings"]) > 3 for dimension in context["research"])
+    assert all(any(item["value"] == "虚构观察 7" for item in dimension["findings"])
+               for dimension in context["research"])
+    assert estimate_tokens(context["research"]) <= 9_000
+
+
+def test_synthesis_keeps_all_six_dimensions_when_research_fits_modest_budget():
+    research = [{"dimension": label, "findings": [{
+        **claim([index + offset for offset in range(4)], "虚构" + str(index) + "甲" * 50),
+        "source_kind": "direct", "note": "限制" + "乙" * 40,
+    } for index in range(10)], "contradictions": [], "gaps": []} for _, label in DIMENSIONS]
+
+    context = synthesis_context({"expression_statistics": {}, "summary_only": False}, research, [])
+
+    assert all(len(dimension["findings"]) == 10 for dimension in context["research"])
+    assert estimate_tokens(context["research"]) <= 11_000
+
+
+def test_synthesis_retry_receives_failed_model_coverage_before_general_suggestions():
+    tested = {"improvements": [f"一般建议 {i}" for i in range(8)], "checks": [
+        {"id": "model-coverage", "passed": False, "reason": "1 个模型通过三重检验；标准范围3–7，缺少时诚实降级。"},
+        {"id": "known-coverage", "passed": True, "reason": "已通过"},
+    ]}
+    format_result = {"checks": [{"name": "心智模型数量", "passed": False}]}
+
+    feedback = synthesis_feedback(tested, format_result)
+    context = synthesis_context({"expression_statistics": {}, "summary_only": False}, [], feedback)
+
+    assert any("模型" in item and "1" in item for item in context["feedback"])
+    assert all("已通过" not in item for item in context["feedback"])
+    assert any("一般建议" in item for item in context["feedback"])
+
+
+def test_synthesis_retry_preserves_all_blocking_reasons_before_general_advice():
+    reasons = ["模型覆盖不足 1/3", "已知测试缺失 1/3", "一手来源不足 2/6", "张力证据不足 0/2"]
+    tested = {"checks": [{"id": f"gate-{index}", "passed": False, "reason": reason}
+                         for index, reason in enumerate(reasons)],
+              "improvements": ["一般建议：精简措辞"] * 6}
+    context = synthesis_context(
+        {"expression_statistics": {}, "summary_only": False}, [],
+        synthesis_feedback(tested, {"checks": []}),
+    )
+
+    assert all(reason in context["feedback"] for reason in reasons)
+    assert context["feedback"][:4] == reasons
+    assert estimate_tokens(context["feedback"]) <= 600
 
 
 def test_distributed_app_uses_bundled_nuwa_without_local_skill(tmp_path, monkeypatch):

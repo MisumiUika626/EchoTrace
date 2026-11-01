@@ -40,7 +40,7 @@ async def test_leaf_growth_survives_restart_without_repeating_completed_sibling(
     assert error.value.code == "LLM_UNREACHABLE"
     sibling = path.with_name(path.name + ".0.json")
     saved = sibling.read_bytes()
-    assert [body["max_tokens"] for _, ctx, body in model.calls if len(ctx["messages"]) == 1 and ctx["messages"][0]["id"] == 2] == [4096, 8192, 16384, 16384, 16384]
+    assert [body["max_tokens"] for _, ctx, body in model.calls if len(ctx["messages"]) == 1 and ctx["messages"][0]["id"] == 2] == [4096, 8192, 16384]
     assert s.jobs.get(jid)["tokens"] == 4 * 150
     assert s.llm.reserved[jid] == 0
 

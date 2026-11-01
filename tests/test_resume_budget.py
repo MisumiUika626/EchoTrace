@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from echotrace.util import dumps
-from echotrace.distill.pipeline import checkpoint_parameters
+from echotrace.distill.pipeline import checkpoint_parameters, derived_stage_fingerprint, reusable_derived_result
 
 
 async def test_custom_resume_budget_is_validated_and_added_exactly(app):
@@ -41,3 +41,17 @@ def test_legacy_checkpoint_ignores_only_new_prompt_identities(tmp_path):
                "prompts": {"distill_chunk": "old", "full_map": "new", "full_reduce": "new"}}
 
     assert checkpoint_parameters(path, current, "changed") == saved
+
+
+def test_derived_stage_cache_requires_exact_semantic_identity():
+    context = {"observations": [{"evidence": ["m000001"]}]}
+    first = derived_stage_fingerprint("distill_persona", context, {"m000001"},
+                                      {"model": "fiction", "thinking": "low"}, "prompt-v1")
+    changed_input = derived_stage_fingerprint("distill_persona", {"observations": []},
+                                              {"m000001"}, {"model": "fiction", "thinking": "low"}, "prompt-v1")
+    changed_prompt = derived_stage_fingerprint("distill_persona", context, {"m000001"},
+                                               {"model": "fiction", "thinking": "low"}, "prompt-v2")
+    assert first != changed_input != changed_prompt
+    assert reusable_derived_result({"sections": []}, None, first) is None
+    assert reusable_derived_result({"sections": []}, changed_prompt, first) is None
+    assert reusable_derived_result({"sections": []}, first, first) == {"sections": []}

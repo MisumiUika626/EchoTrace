@@ -8,6 +8,7 @@ import hashlib
 
 from echotrace.jobs import JobStopped
 from echotrace.llm.client import estimate_tokens
+from echotrace.distill.source_text import authored_text
 from echotrace.llm.nuwa_skill import load_nuwa_skill
 from echotrace.distill.evidence import EvidenceIndex, DIMENSION_FILTERS
 from echotrace.distill.skill_writer import citation_ids
@@ -19,7 +20,7 @@ DIMENSIONS = [
     ("05-decisions.md", "决策、承诺与行动"), ("06-timeline.md", "时间线与观点变化"),
 ]
 STAGES = ("nuwa_research", "nuwa_synthesize", "nuwa_test_plan", "nuwa_respond", "nuwa_evaluate", "nuwa_refine", "nuwa_integrate")
-METHOD = "echotrace-nuwa-local-v1"
+METHOD = "echotrace-nuwa-local-v5"
 
 
 def ids_in(value):
@@ -38,6 +39,14 @@ def limited(items, budget):
             result.append(item)
             used += cost
     return result
+
+
+def synthesis_feedback(tested, format_result):
+    failed = [x for x in tested["checks"] if not x["passed"]]
+    failed.sort(key=lambda x: x.get("id") != "model-coverage")
+    return ([x["reason"] for x in failed] +
+            [x["name"] for x in format_result["checks"] if not x["passed"]] +
+            tested["improvements"])
 
 
 def synthesis_context(packet, research, feedback):
@@ -63,15 +72,34 @@ def synthesis_context(packet, research, feedback):
     for dimension in research:
         compact_research.append({
             "dimension": dimension.get("dimension", ""),
-            "findings": [claim(item) for item in dimension.get("findings", [])[:3]],
+            "findings": [],
             "contradictions": [claim(item) for item in dimension.get("contradictions", [])[:1]],
             "gaps": [text(item) for item in dimension.get("gaps", [])[:2]],
         })
+    # Keep the six dimensions represented before spending the remaining input
+    # allowance. A fixed first-three slice hid later findings even when they fit.
+    maximum = max((len(dimension.get("findings", [])) for dimension in research), default=0)
+    for index in range(maximum):
+        for source, selected in zip(research, compact_research):
+            findings = source.get("findings", [])
+            if index >= len(findings):
+                continue
+            selected["findings"].append(claim(findings[index]))
+            if estimate_tokens(compact_research) > 11_000:
+                selected["findings"].pop()
+    bounded_feedback, feedback_tokens = [], 0
+    for item in feedback:
+        entry = text(item, 120)
+        cost = estimate_tokens(entry)
+        if len(bounded_feedback) >= 8 or feedback_tokens + cost > 600:
+            break
+        bounded_feedback.append(entry)
+        feedback_tokens += cost
     return {
         "research": compact_research,
         "expression_statistics": packet["expression_statistics"],
         "summary_only": packet["summary_only"],
-        "feedback": [text(item) for item in feedback[:3]],
+        "feedback": bounded_feedback,
     }
 
 
@@ -208,13 +236,24 @@ def normalize_research_sources(output, messages):
 
 def validate_research_sources(output, messages, filename):
     lookup = {m["id"]: m for m in messages}
-    for item in output["findings"] + output["contradictions"]:
-        if not set(item["evidence"]) <= lookup.keys():
-            raise ValueError("研究证据必须来自本维度提供的原始消息")
-        if item["source_kind"] == "direct" and any(lookup[mid]["sender"] not in ("them", "B") for mid in item["evidence"]):
-            raise ValueError("一手观点只能引用目标本人发言；他人评价须标 reported")
-        if filename == "04-external-views.md" and item["source_kind"] == "direct":
-            raise ValueError("聊天里的他者评价不能冒充独立第三方来源；明确推断应标 inference，聊天转述应标 reported 并注明限制")
+    for field in ("findings", "contradictions"):
+        for index, item in enumerate(output[field]):
+            path = f"{field}[{index}]"
+            if not set(item["evidence"]) <= lookup.keys():
+                raise ValueError(f"{path}.evidence：研究证据必须来自本维度提供的原始消息")
+            if item["source_kind"] == "direct" and not any(lookup[mid]["sender"] in ("them", "B") for mid in item["evidence"]):
+                raise ValueError(f"{path}.source_kind：一手观点必须包含目标本人发言；仅有他人评价须标 reported")
+            if filename == "04-external-views.md" and item["source_kind"] == "direct":
+                value = item.get("value", "")
+                if (item.get("inferred") is not False or not value or not item["evidence"] or
+                        not any(value == authored_text(lookup[mid]) for mid in item["evidence"])):
+                    raise ValueError(
+                        f"{path}.source_kind/value：他者观察中的 direct 只允许逐字对应目标本人消息正文。"
+                        "请在已提供的 evidence_messages 内核对：若是本人原话，value 填原文；"
+                        "若是他人在聊天中的转述，标 reported 并在 note 注明发言者与未核实限制；"
+                        "若只是研究推断，标 inference、inferred=true 并在 note 写明依据与限制；"
+                        "证据不足则删除该条或列入 gaps。不得改写 Evidence ID 或编造引文。"
+                    )
 
 
 class NuwaWorkflow:
@@ -251,6 +290,10 @@ class NuwaWorkflow:
                 # expected answers or the whole corpus to widen its allowlist.
                 cited = citation_ids(context["skill_markdown"])
                 allowed = {m["id"] for m in self.index.messages(cited)}
+            elif name in ("nuwa_research", "nuwa_test_plan", "nuwa_evaluate"):
+                # Research and test metadata may contain citations that are not
+                # accompanied by a source message in this particular request.
+                allowed = {m["id"] for m in context.get("evidence_messages", [])}
             else:
                 allowed = ids_in(context) | {m["id"] for m in context.get("evidence_messages", [])}
             result = await self.llm.call(name, context, allowed, self.job_id, self.payload, validator, normalizer=normalizer)
@@ -371,6 +414,8 @@ class NuwaWorkflow:
         if not self.legacy:
             parameters["dimension_packets_sha256"] = hashlib.sha256(dumps(self.dimension_packets).encode()).hexdigest()
         previous = read_json(self.root / "parameters.json")
+        if previous and previous.get("method") != METHOD:
+            raise AppError("NUWA_METHOD_CHANGED", "Nuwa 证据或校验方法已更新；旧 Nuwa 检查点不能复用。请新建 full 蒸馏，兼容的前序结果仍可按指纹复用。")
         if previous and previous != parameters:
             raise AppError("NUWA_SETTINGS_CHANGED", "女娲阶段的提示词或证据已变化，请恢复设置或仅重跑 Skill 新版本；已有分片仍保留。")
         write_json(self.root / "parameters.json", parameters)
@@ -400,7 +445,7 @@ class NuwaWorkflow:
             synthesis = await self.request(
                 "nuwa_synthesize",
                 f"synthesis-{iteration}.json",
-                synthesis_context(self.packet, self.research_context, feedback),
+                synthesis_context(self.packet, self.research_data, feedback),
                 self.validate_synthesis,
             )
             skill = select_framework(synthesis, self.summary_only)
@@ -423,7 +468,7 @@ class NuwaWorkflow:
             # No extra model calls can recover evidence absent from the supplied corpus.
             if self.summary_only or not self.allowed or len(plan["known"]) < 3:
                 break
-            feedback = tested["improvements"] + [x["reason"] for x in tested["checks"] if not x["passed"]] + [x["name"] for x in format_result["checks"] if not x["passed"]]
+            feedback = synthesis_feedback(tested, format_result)
         _, skill, validation, format_result, markdown = best
         self.render(skill)
         self.jobs.progress(self.job_id, "女娲 · 双视角独立精炼", .87)

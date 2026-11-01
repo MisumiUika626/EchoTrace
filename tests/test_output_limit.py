@@ -167,3 +167,36 @@ async def test_nuwa_synthesis_compact_retry_is_bounded_and_never_accepts_partial
         assert diagnostic["usage"]["completion_tokens_details"]["reasoning_tokens"] == 7_000
     else:
         assert "JSON" in diagnostic["error"]
+
+
+async def test_nuwa_synthesis_invalid_json_retries_with_compact_request(app, model):
+    state = app.state
+    calls = 0
+
+    def provider(request):
+        nonlocal calls
+        calls += 1
+        sent = json.loads(request.content)
+        if calls == 2:
+            assert len(sent["messages"]) == 2
+            assert "从头完整重生成" in sent["messages"][-1]["content"]
+            assert "JSON 无效" in sent["messages"][-1]["content"]
+        response = model(request)
+        if calls == 1:
+            body = response.json()
+            body["choices"][0]["message"]["content"] = '{"candidates":[}'
+            return httpx.Response(200, json=body)
+        body = response.json()
+        body["choices"][0]["message"]["content"] = json.dumps({
+            key: [] for key in ("candidates", "heuristics", "expression", "values",
+                           "tensions", "lineage", "unknowns")
+        })
+        return httpx.Response(200, json=body)
+
+    state.llm.transport = httpx.MockTransport(provider)
+    result = await state.llm.call("nuwa_synthesize", {
+        "research": [], "expression_statistics": {}, "summary_only": True,
+        "feedback": [],
+    }, set())
+    assert calls == 2
+    assert result["candidates"] == []

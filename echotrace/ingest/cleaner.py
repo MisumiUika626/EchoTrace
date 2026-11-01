@@ -14,16 +14,19 @@ def _sha256_file(path):
     return digest.hexdigest()
 
 
-def preview(paths, custom_pattern=None, encoding=None):
-    rows, speakers = [], Counter()
+def preview(paths, custom_pattern=None, encoding=None, filter_system=False):
+    rows, speakers, names = [], Counter(), {}
     for path in paths:
-        for index, message in enumerate(parse_file(Path(path), custom_pattern, encoding)):
-            speakers[(message["identity"], message["sender_raw"])] += 1
+        for message in parse_file(Path(path), custom_pattern, encoding):
+            if filter_system and message["kind"] == "system":
+                continue
+            identity = message["identity"]
+            speakers[identity] += 1
+            names.setdefault(identity, Counter())[message["sender_raw"]] += 1
             if len(rows) < 50:
                 rows.append({k: v for k, v in message.items() if k != "raw"})
-            if index >= 499:
-                break
-    return {"messages": rows, "speakers": [{"identity": k[0], "name": k[1], "count": v} for k, v in speakers.items()],
+    return {"messages": rows, "speakers": [{"identity": identity, "name": names[identity].most_common(1)[0][0], "count": count}
+                                           for identity, count in speakers.items()],
             "sampled": True, "questions": ["请确认谁是我。昵称变更可用多个身份值映射到同一人。"]}
 
 
@@ -60,7 +63,7 @@ def import_files(db, config, paths, name, uid, me, custom_pattern=None, progress
                            "encoding": duplicate_source["encoding"]}}
     settings = config.get()["cleaning"]
     identities = {str(x).strip().lstrip("@") for x in me}
-    observed, kept = {}, 0
+    observed, incoming, kept = {}, set(), 0
     for row in db.rows("SELECT json_extract(flags,'$.identity') AS identity,sender_raw FROM messages WHERE session_id=?", (sid,)):
         if row["identity"]:
             observed.setdefault(row["identity"], set()).add(row["sender_raw"])
@@ -74,11 +77,20 @@ def import_files(db, config, paths, name, uid, me, custom_pattern=None, progress
             if not message["text"].replace("\r\n", "\n").strip():
                 continue
             observed.setdefault(message["identity"], set()).add(message["sender_raw"])
+            incoming.add(message["identity"])
             kept += 1
             if progress and kept % 1000 == 0:
                 progress(kept, 0)
     if not kept:
         raise AppError("IMPORT_EMPTY", "清洗后没有可保留的消息，导入已中止。")
+    if contact:
+        existing_others = {row["identity"] for row in db.rows(
+            "SELECT DISTINCT json_extract(flags,'$.identity') AS identity FROM messages WHERE session_id=? AND sender='them'", (sid,))
+            if row["identity"]}
+        incoming_others = incoming - identities
+        if existing_others and incoming_others and existing_others != incoming_others:
+            raise AppError("IDENTITY_CONFLICT",
+                           "新文件的对方身份与此联系人已有记录不同；请核对导出对象，并为不同人物使用不同的联系人 UID。")
     self_seen = {identity for identity in observed if identity in identities}
     if not self_seen:
         raise AppError("IDENTITY_REQUIRED", "授权输入中没有精确匹配到本人身份。")

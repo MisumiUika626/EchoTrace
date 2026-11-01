@@ -18,6 +18,7 @@ from echotrace.distill.skill_writer import write_skill
 from echotrace.ingest.canonical import canonical_messages, message_fingerprint, model_message
 from echotrace.ingest.parsers import TZ
 from echotrace.llm.client import estimate_tokens
+from echotrace.llm.schemas import SCHEMAS
 from echotrace.rag.indexer import from_model, rebuild
 from echotrace.stats import calculate
 from echotrace.util import AppError, atomic_write, dumps, finish_thread, now, read_json, write_json
@@ -25,7 +26,45 @@ from echotrace.util import AppError, atomic_write, dumps, finish_thread, now, re
 
 def map_request_fingerprint(input_messages, parameters, map_prompt, quotes_prompt, full_context=None):
     request_data = full_context if full_context is not None else input_messages
-    return hashlib.sha256(dumps([request_data, parameters, map_prompt, quotes_prompt]).encode()).hexdigest()
+    validation_version = "full-map-authored-view-v3" if full_context is not None else "legacy-map-v1"
+    return hashlib.sha256(dumps([request_data, parameters, map_prompt, quotes_prompt, validation_version]).encode()).hexdigest()
+
+
+def reusable_chunk_result(result, fingerprint, full_mode):
+    if not result:
+        return None
+    if full_mode and result.get("map_fingerprint") != fingerprint:
+        return None
+    return result
+
+
+DERIVED_STAGE_METHOD = "derived-evidence-validation-v2"
+MIN_DISTILL_MESSAGES = 200
+
+
+def distill_readiness(total):
+    available = max(0, int(total or 0))
+    return {"state": "ready" if available >= MIN_DISTILL_MESSAGES else "insufficient_messages",
+            "available": available, "required": MIN_DISTILL_MESSAGES,
+            "can_start_full": available >= MIN_DISTILL_MESSAGES}
+
+
+def derived_stage_fingerprint(name, context, allowed_ids, parameters, prompt):
+    identity = [DERIVED_STAGE_METHOD, name, context, sorted(allowed_ids, key=str),
+                {key: value for key, value in parameters.items() if key != "max_tokens"},
+                prompt, SCHEMAS[name].model_json_schema()]
+    return hashlib.sha256(dumps(identity).encode()).hexdigest()
+
+
+def reusable_derived_result(result, saved_fingerprint, current_fingerprint):
+    return result if result is not None and saved_fingerprint == current_fingerprint else None
+
+
+async def statistics_for_range(full, start, end, calculate_range):
+    """Reuse the already computed statistics only for the identical time interval."""
+    if start == full["first_ts"] and end == full["last_ts"]:
+        return full
+    return await calculate_range(start, end)
 
 
 def nuwa_quality_failures(target, quality, report):
@@ -56,6 +95,44 @@ def nuwa_quality_failures(target, quality, report):
     if not failures and report.get("status") != "passed":
         add("Nuwa 质量状态", "Nuwa 质量状态未达到 passed。")
     return failures[:12]
+
+
+def nuwa_failure_message(failures):
+    """Summarize the actual bounded gates without implying unrelated failures."""
+    details = "；".join(
+        f"{item['name']}：{item['reason']}" for item in failures[:4]
+    )
+    if not details:
+        details = "质量状态未达到 passed"
+    return f"Nuwa 质检未通过：{details} 候选诊断已保留但未发布。"
+
+
+def unpublished_candidate(formal):
+    """Return safe status only; the draft files remain outside active versions."""
+    if formal.get("complete") is True or formal.get("mode") != "full":
+        return None
+    coverage = "full" if (formal.get("gates") or {}).get("coverage_complete") is True else "partial"
+    return {"state": "unpublished", "coverage": coverage, "complete": False}
+
+
+def phase4_failure(failed):
+    """Preserve actionable provider failures without exposing raw model output."""
+    codes = {item.get("error", {}).get("code") for item in failed}
+    if "LLM_BAD_REQUEST" in codes:
+        return AppError("LLM_BAD_REQUEST", "模型配置或请求参数被服务商拒绝；失败片已保留。请核对设置后新建 full 蒸馏任务。")
+    if "LLM_AUTH_FAILED" in codes:
+        return AppError("LLM_AUTH_FAILED", "模型认证未通过；失败片已保留。请核对密钥后继续此任务。")
+    if "TOKEN_BUDGET_EXCEEDED" in codes:
+        return AppError("TOKEN_BUDGET_EXCEEDED",
+                        "full Map 下一次请求超出任务总预算；检查点已保留。增加任务总预算后可继续；若前次输出截断，还需核对单次输出上限与思考设置。")
+    if "LLM_OUTPUT_TRUNCATED" in codes:
+        return AppError("LLM_OUTPUT_TRUNCATED",
+                        "full Map 输出被服务商截断；失败片已保留。请核对单次输出上限与思考设置后继续。")
+    if any(item.get("error", {}).get("code") == "LLM_OUTPUT_INVALID" and
+           "quote 必须逐字出自目标本人消息" in item.get("error", {}).get("message", "") for item in failed):
+        return AppError("PHASE4_INCOMPLETE",
+                        "full Map 的逐字引文校验未通过；失败候选已保留。修复后继续同一任务会尝试局部修复错误观察。")
+    return AppError("PHASE4_INCOMPLETE", "full Map 存在失败片；检查点和失败原因已保留。")
 
 
 def checkpoint_parameters(path, current, message):
@@ -306,7 +383,7 @@ class Pipeline:
             tokens += cost
         if chunk:
             save_chunk(chunk)
-        if stats["total"] < 200:
+        if stats["total"] < MIN_DISTILL_MESSAGES:
             raise AppError("NOT_ENOUGH_DATA", "所选时间范围不足200条消息，请扩大范围。")
         manifest = {"chunks": paths, "sampled": count, "total": stats["total"], "self_examples": self_examples,
                     "source_revision": person(self.db, cid)["revision"],
@@ -323,12 +400,19 @@ class Pipeline:
             if existing.get("source_revision") != source["revision"]:
                 raise AppError("RESUME_SOURCE_CHANGED", "聊天记录或发言人已变化，旧检查点不能继续。请取消旧任务并重新蒸馏。")
             if existing.get("planner_version") != PLANNER_VERSION:
-                raise AppError("RESUME_SETTINGS_CHANGED", "完整分片检查点的规划器版本已变化，请新建任务。")
+                raise AppError("PLANNER_VERSION_CHANGED",
+                               "完整分片的模型输入视图已升级；旧检查点不能复用。原始记录不变，请新建 full 蒸馏任务。")
             validate_full_coverage(self.db, cid, target, existing)
             return existing
         scope = payload.get("scope") or {}
         rows = _scoped_rows(self.db, cid, scope)
         plan = plan_full_chunks(self.llm, rows, settings, target_name)
+        minimum_input = sum(chunk.budgets[stage].request_tokens for chunk in plan.chunks
+                            for stage in ("full_map", "extract_quotes"))
+        if minimum_input > payload.get("token_limit", 200000):
+            raise AppError("TOKEN_BUDGET_EXCEEDED",
+                           f"预计 full Map 与语录请求仅输入就需约 {minimum_input:,} token，"
+                           "超过任务总预算；尚未发送聊天。请提高总预算或调整授权范围后新建 full 任务。")
         paths, descriptors = [], []
         for index, chunk in enumerate(plan.chunks):
             check()
@@ -490,10 +574,15 @@ class Pipeline:
         self.jobs.progress(job_id, "准备统计与分片", .03)
         scope = payload.get("scope") or {}
         stats = await asyncio.to_thread(calculate, self.db, cid, scope.get("start"), scope.get("end"))
-        if stats["total"] < 200:
+        if stats["total"] < MIN_DISTILL_MESSAGES:
             raise AppError("NOT_ENOUGH_DATA", "至少需要200条消息才能蒸馏。")
         write_json(target / "stats.json", stats)
-        recent = await asyncio.to_thread(calculate, self.db, cid, max(stats["first_ts"], stats["last_ts"] - 30 * 86400), stats["last_ts"])
+        async def scoped_stats(start, end):
+            return await statistics_for_range(
+                stats, start, end,
+                lambda lower, upper: asyncio.to_thread(calculate, self.db, cid, lower, upper),
+            )
+        recent = await scoped_stats(max(stats["first_ts"], stats["last_ts"] - 30 * 86400), stats["last_ts"])
         full_mode = distill_mode == "full"
         if full_mode:
             manifest = await finish_thread(
@@ -539,7 +628,8 @@ class Pipeline:
             )
             cache = root / "cache" / (fingerprint + ".json")
             checkpoint = target / "chunks" / filename
-            result = read_json(checkpoint) or read_json(cache)
+            result = (reusable_chunk_result(read_json(checkpoint), fingerprint, full_mode)
+                      or reusable_chunk_result(read_json(cache), fingerprint, full_mode))
             if not result:
                 if full_mode:
                     state = await map_chunk(self.llm, self.jobs, job_id, payload, input_messages,
@@ -559,6 +649,7 @@ class Pipeline:
                 result = {"observations": observations["findings" if full_mode else "observations"], "quotes": quotes["quotes"]}
                 if full_mode:
                     result["phase4_map_status"] = "succeeded"
+                    result["map_fingerprint"] = fingerprint
                 write_json(cache, result)
             if full_mode and filename not in map_states:
                 map_states[filename] = {"status": result.get("phase4_map_status", "failed")}
@@ -588,7 +679,7 @@ class Pipeline:
                             phase4_complete=False)
             write_json(target / "manifest.json", manifest)
             if failed:
-                raise AppError("PHASE4_INCOMPLETE", "full Map 存在失败片；检查点和失败原因已保留。")
+                raise phase4_failure(failed)
             mapped = [item for filename in manifest["chunks"]
                       for item in read_json(target / "chunks" / filename)["observations"]]
             reduce_fingerprint = hashlib.sha256(dumps([mapped, parameters, self.llm.template("full_reduce")]).encode()).hexdigest()
@@ -611,11 +702,20 @@ class Pipeline:
         public_stats = {k: v for k, v in stats.items() if k not in ("aliases", "topics")}
         async def stage(name, filename, context, allowed, progress, validator=None):
             self.jobs.progress(job_id, name, progress)
+            fingerprint = derived_stage_fingerprint(name, context, allowed, parameters, self.llm.template(name))
+            checkpoint_path = target / "derived_stage_fingerprints.json"
+            checkpoints = read_json(checkpoint_path, {})
             cached = read_json(target / filename)
-            if cached is not None:
-                return cached
+            reusable = reusable_derived_result(cached, checkpoints.get(filename), fingerprint)
+            if reusable is not None:
+                return reusable
+            if cached is not None and (target / "nuwa" / "parameters.json").exists():
+                raise AppError("DERIVED_CHECKPOINT_STALE",
+                               "派生产物的输入或校验方法已变化；旧 Nuwa 检查点不能与新画像混用。请新建 full 蒸馏任务。")
             output = await self.llm.call(name, context, allowed, job_id, payload, validator)
             write_json(target / filename, output)
+            checkpoints[filename] = fingerprint
+            write_json(checkpoint_path, checkpoints)
             return output
         persona = await stage("distill_persona", "persona.json", {"observations": observations, "stats": public_stats, "summary_only": not send_raw}, ids, .6)
         radar_context = {"persona": persona, "observations": observations, "stats": public_stats, "recent": {"anchors": recent["anchors"]}}
@@ -646,13 +746,13 @@ class Pipeline:
         for month in sorted(stats["months"]):
             dt = datetime.strptime(month, "%Y-%m").replace(tzinfo=TZ)
             next_month = (dt.replace(day=28) + timedelta(days=4)).replace(day=1)
-            month_stats = await asyncio.to_thread(calculate, self.db, cid, max(stats["first_ts"], int(dt.timestamp())),
-                                                 min(stats["last_ts"], int(next_month.timestamp()) - 1))
+            month_stats = await scoped_stats(max(stats["first_ts"], int(dt.timestamp())),
+                                             min(stats["last_ts"], int(next_month.timestamp()) - 1))
             monthly.append({"period": month, "anchors": month_stats["anchors"], "source": "local_statistics", "sample": month_stats["total"]})
         ranges = []
         for days in (365, 90, 30):
-            scoped = recent if days == 30 else await asyncio.to_thread(
-                calculate, self.db, cid, max(stats["first_ts"], stats["last_ts"] - days * 86400), stats["last_ts"])
+            scoped = recent if days == 30 else await scoped_stats(
+                max(stats["first_ts"], stats["last_ts"] - days * 86400), stats["last_ts"])
             ranges.append({"period": f"last_{days}", "anchors": scoped["anchors"], "sample": scoped["total"],
                            "source": "local_statistics"})
         timeline = await asyncio.to_thread(timeline_events, self.db, cid, observations)
@@ -700,6 +800,9 @@ class Pipeline:
             )
             meta.update(complete_eligible=formal["complete"], complete=formal["complete"])
             write_json(target / "distill_manifest.json", formal)
+            candidate = unpublished_candidate(formal)
+            if candidate:
+                self.jobs.progress(job_id, "full 候选未发布", .94, candidate=candidate)
             if not source_current:
                 completion_error = AppError(
                     "STALE_DISTILLATION",
@@ -716,15 +819,16 @@ class Pipeline:
                     "canonical Skill 引用的 Evidence 不在本次授权便携范围内。",
                 )
             elif not canonical["gates"]["nuwa_quality"]:
+                failures = nuwa_quality_failures(target, quality, report)
                 self.jobs.progress(
                     job_id,
                     "Nuwa 质量门禁未通过",
                     .94,
-                    quality_failures=nuwa_quality_failures(target, quality, report),
+                    quality_failures=failures,
                 )
                 completion_error = AppError(
                     "NUWA_QUALITY_INCOMPLETE",
-                    "Nuwa 格式、语义状态或 Skill 哈希门禁未通过；候选诊断已保留但未发布。",
+                    nuwa_failure_message(failures),
                 )
         else:
             portable = read_json(target / "skill" / "references" / "evidence.json", {})

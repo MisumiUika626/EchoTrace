@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from echotrace.distill.dry_run import dry_run_distill
 from echotrace.distill.persona import active_dir, artifact, person, read_quotes
-from echotrace.distill.pipeline import assert_distill_start_allowed
+from echotrace.distill.pipeline import assert_distill_start_allowed, distill_readiness
 from echotrace.distill.skill_writer import FILES, install_skill, quality_check
 from echotrace.ingest.cleaner import preview
 from echotrace.ingest.qce_client import RELEASES
@@ -229,7 +229,8 @@ async def import_preview(request: Request, files: list[UploadFile] = File(...), 
                          encoding: str | None = Form(None)):
     s = services(request)
     ids, paths = await save_uploads(s, files)
-    result = await asyncio.to_thread(preview, paths, pattern, encoding)
+    result = await asyncio.to_thread(preview, paths, pattern, encoding,
+                                     s.config.get()["cleaning"]["filter_system"])
     return ok({**result, "upload_ids": ids})
 
 
@@ -242,7 +243,8 @@ async def import_paste(request: Request, payload: dict):
     upload_id = uuid.uuid4().hex
     path = s.db.root / "exports" / "uploads" / (upload_id + ".txt")
     atomic_write(path, text)
-    return ok({**await asyncio.to_thread(preview, [path], payload.get("pattern"), payload.get("encoding")),
+    return ok({**await asyncio.to_thread(preview, [path], payload.get("pattern"), payload.get("encoding"),
+                                          s.config.get()["cleaning"]["filter_system"]),
                "upload_ids": [upload_id]})
 
 
@@ -277,7 +279,8 @@ async def contact_detail(request: Request, cid: int):
         report = await asyncio.to_thread(calculate, s.db, cid)
     version = s.db.one("SELECT * FROM personas WHERE contact_id=? AND active=1", (cid,))
     metadata = read_json(Path(version["dir"]) / "metadata.json", {}) if version else {}
-    return ok({**contact, "stats": report, "version": version["version"] if version else None,
+    return ok({**contact, "stats": report, "distill_readiness": distill_readiness(report["total"]),
+               "version": version["version"] if version else None,
                "needs_update": bool(version and (metadata.get("source_count", 0) != report["total"] or metadata.get("source_revision", 0) != contact["revision"])), "metadata": metadata})
 
 
@@ -374,7 +377,7 @@ async def distill(request: Request, cid: int, payload: DistillStart):
     s = services(request)
     person(s.db, cid)
     count = s.db.one("SELECT msg_count FROM sessions WHERE contact_id=?", (cid,))
-    if not count or count["msg_count"] < 200:
+    if not distill_readiness(count["msg_count"] if count else 0)["can_start_full"]:
         raise AppError("NOT_ENOUGH_DATA", "消息少于200条，请先补充记录。")
     if not payload.consent:
         raise AppError("CONSENT_REQUIRED", "开始前需明确同意本次向所选模型发送上下文。")

@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 from pydantic import ValidationError
 
+from echotrace.distill.source_text import authored_text
 from echotrace.llm.budget import allowance
 from echotrace.llm.nuwa_skill import nuwa_instructions
 from echotrace.llm.schemas import SCHEMAS
@@ -16,6 +17,18 @@ from echotrace.util import AppError, dumps, now, read_json, write_json
 def estimate_tokens(value):
     from echotrace.llm.tokenizer import count_tokens
     return count_tokens(value).tokens
+
+
+def validation_error_detail(error):
+    """Give retries the schema rule, without including rejected field contents."""
+    first = error.errors(include_input=False)[0]
+    location = ".".join(map(str, first["loc"]))
+    kind = first["type"]
+    message = first.get("msg", "")
+    if kind == "value_error" and message.startswith("Value error, "):
+        message = message.removeprefix("Value error, ")
+        return f"{location}: {message[:160]}"
+    return f"{location}: {kind}"
 
 
 def adapter_parameters(llm):
@@ -39,6 +52,11 @@ def adapter_parameters(llm):
 def build_request(llm, stage, settings, context):
     """Build the exact initial provider request used by planning and live calls."""
     instruction = nuwa_instructions(stage)
+    if stage == "distill_persona":
+        instruction = (instruction + "\n" if instruction else "") + (
+            "人物画像的 evidence 只能引用本次 observations 中的消息 ID；"
+            "stats 是统计信息，字段名、字段路径和统计值均不是消息证据。"
+            "没有消息证据支持的判断应删除或列为未知，不得编造 ID。")
     messages = ([{"role": "system", "content": instruction}] if instruction else [])
     messages.append({"role": "user", "content": llm.render(stage, context)})
     return {
@@ -49,6 +67,16 @@ def build_request(llm, stage, settings, context):
         "messages": messages,
         **adapter_parameters(settings),
     }
+
+
+def scoped_evidence_ids(stage, context, allowed_ids):
+    """Keep persona citations inside the observations actually sent to this call."""
+    allowed = set(allowed_ids)
+    if stage == "distill_persona":
+        observed = {mid for item in context.get("observations", [])
+                    for mid in item.get("evidence", [])}
+        return allowed & observed
+    return allowed
 
 
 SYNTHESIS_COMPACT_RETRY = (
@@ -73,10 +101,11 @@ SYNTHESIS_COMPACT_SYSTEM = (
 )
 
 
-def compact_synthesis_messages(context):
+def compact_synthesis_messages(context, reason="上一次完整响应因服务商输出上限被截断。"):
     return [
         {"role": "system", "content": SYNTHESIS_COMPACT_SYSTEM},
-        {"role": "user", "content": SYNTHESIS_COMPACT_RETRY
+        {"role": "user", "content": SYNTHESIS_COMPACT_RETRY.replace(
+            "上一次完整响应因服务商输出上限被截断。", reason)
          + "\nJSON schema：\n" + dumps(SCHEMAS["nuwa_synthesize"].model_json_schema())
          + "\n输入资料：\n" + dumps(context)},
     ]
@@ -132,27 +161,37 @@ class LLMClient:
 
     def repair_items(self, stage, document, allowed, validator, normalizer=None):
         """Identify invalid extraction rows without asking for valid rows again."""
-        field = {"distill_chunk": "observations", "extract_quotes": "quotes"}.get(stage)
-        if not field or not isinstance(document, dict) or not isinstance(document.get(field), list):
+        fields = {"distill_chunk": ("observations",), "full_map": ("findings",), "extract_quotes": ("quotes",),
+                  "nuwa_research": ("findings", "contradictions")}.get(stage)
+        if not fields or not isinstance(document, dict):
             return None
-        if not 1 <= len(document[field]) <= 32:
+        if any(not isinstance(document.get(field), list) for field in fields):
             return None
-        errors = []
-        for index, item in enumerate(document[field]):
-            try:
-                single = SCHEMAS[stage].model_validate({field: [item]}).model_dump()
-                if normalizer:
-                    normalizer(single)
-                self.validate_evidence(single, allowed)
-                if validator:
-                    validator(single)
-            except (ValueError, KeyError, TypeError) as exc:
-                detail = type(exc).__name__ if isinstance(exc, ValidationError) else str(exc)[:220]
-                errors.append({"index": index, "item": item, "error": detail})
-        return {"field": field, "document": document, "errors": errors} if errors else None
+        for field in fields:
+            if not 1 <= len(document[field]) <= 32:
+                continue
+            errors = []
+            for index, item in enumerate(document[field]):
+                try:
+                    row = ({"findings": [], "contradictions": [], "gaps": document.get("gaps", [])}
+                           if stage == "nuwa_research" else {})
+                    row[field] = [item]
+                    single = SCHEMAS[stage].model_validate(row).model_dump()
+                    if normalizer:
+                        normalizer(single)
+                    self.validate_evidence(single, allowed)
+                    if validator:
+                        validator(single)
+                except (ValueError, KeyError, TypeError) as exc:
+                    detail = type(exc).__name__ if isinstance(exc, ValidationError) else str(exc)[:220]
+                    errors.append({"index": index, "item": item, "error": detail})
+            if errors:
+                return {"field": field, "document": document, "errors": errors}
+        return None
 
     async def call(self, stage, context, allowed_ids, job_id=None, override=None, validator=None, *, output_growth=False, normalizer=None,
                    max_attempts=None):
+        allowed_ids = scoped_evidence_ids(stage, context, allowed_ids)
         settings = self.settings(override)
         instruction = nuwa_instructions(stage)
         request = build_request(self, stage, settings, context)
@@ -177,9 +216,15 @@ class LLMClient:
                 write_json(recovery.with_name(recovery.name.replace("repair-", "attribution-", 1)),
                            {"stage": stage, "corrections": corrections, "needs_review": False})
             if withdrawn:
-                write_json(recovery.with_name(recovery.name.replace("repair-", "withdrawn-quotes-", 1)),
+                label = {"nuwa_research": "withdrawn-research-", "full_map": "withdrawn-map-"}.get(
+                    stage, "withdrawn-quotes-")
+                write_json(recovery.with_name(recovery.name.replace("repair-", label, 1)),
                            {"stage": stage, "items": withdrawn,
-                            "reason": "模型局部修复返回空语录，撤回错误候选；已通过的条目保留。",
+                            "reason": ("模型局部修复撤回缺乏依据的研究条目；已通过的条目保留。"
+                                       if stage == "nuwa_research" else
+                                       "模型局部修复撤回缺乏依据的 Map 观察；已通过的条目保留。"
+                                       if stage == "full_map" else
+                                       "模型局部修复返回空语录，撤回错误候选；已通过的条目保留。"),
                             "needs_review": True})
             recovery.unlink(missing_ok=True)
             growth_path.unlink(missing_ok=True)
@@ -197,6 +242,24 @@ class LLMClient:
                 if candidate:
                     repair = candidate
                     write_json(recovery, repair)
+        if stage == "full_map" and job_id and validator and not repair:
+            suffix = hashlib.sha256(dumps(context).encode()).hexdigest()[:12]
+            review = read_json(self.db.root / "review" / f"{job_id}-{stage}-{suffix}.json", {})
+            if str(review.get("error", "")).startswith("模型输出校验失败："):
+                try:
+                    document = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", review["raw"].strip()))
+                    candidate = self.repair_items(stage, document, set(allowed_ids), validator, normalizer)
+                    if candidate:
+                        referenced = {evidence_id for error in candidate["errors"]
+                                      if isinstance(error.get("item"), dict)
+                                      for evidence_id in error["item"].get("evidence", [])}
+                        if referenced & {message["id"] for message in context["messages"]}:
+                            repair = candidate
+                            write_json(recovery, repair)
+                    else:
+                        return validate_document(document)
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    pass  # Keep the original review candidate; unresolved rows need a bounded request.
         recover_sources = stage == "nuwa_research" and normalizer is not None
         recover_skill_citations = stage == "nuwa_respond" and bool(allowed_ids)
         recover_full_map_evidence = stage == "full_map" and normalizer is not None
@@ -220,14 +283,34 @@ class LLMClient:
                     )
             except (ValueError, KeyError, TypeError, AttributeError):
                 pass  # Unresolved semantic/structural errors still need repair.
+        def repair_scope_ids(state):
+            referenced = {evidence_id for error in state["errors"] if isinstance(error.get("item"), dict)
+                          for evidence_id in error["item"].get("evidence", [])}
+            return referenced & {message["id"] for message in context.get("messages", [])}
+
         def repair_messages(state):
             repair_instruction = "只按原 schema 返回这些错误条目的修正版，顺序与 items 一致且数量相同。已通过条目由程序保留，不得再次返回。"
+            if stage == "nuwa_research":
+                repair_instruction += ("只返回包含错误字段数组的 JSON 对象；evidence 只能引用输入 evidence_messages 的 id。"
+                                       "保留原有事实范围；没有消息依据时返回该字段的空数组以撤回错误条目，"
+                                       "不要编造原话或替换 ID。")
+            if stage == "full_map":
+                repair_instruction += ("只返回 findings 数组，evidence 只能引用本次 messages 顶层的 id。"
+                                       "quote 非空时必须逐字出自目标本人发言正文，不能使用嵌入引文。"
+                                       "如果错误条目没有可靠依据，可返回空 findings 数组撤回它；"
+                                       "不得编造原话或替换成看起来合理的 ID。")
             if stage == "extract_quotes":
                 repair_instruction += ('若这些错误条目均无法提供可核实的目标本人原话，可返回 {"quotes":[]} 撤回全部错误条目。'
                                        'evidence 只能使用本次 messages 顶层的 id，不能使用正文或回复引用中的 messageId、referencedMessageId；'
                                        '另一位发言人的回复中嵌入的引文不能替代目标本人的源消息。')
             prompt_context = {**context, "output_repair": {"items": state["errors"],
                 "instruction": repair_instruction}}
+            if stage == "full_map":
+                scoped = repair_scope_ids(state)
+                prompt_context["messages"] = [{**message, "text": authored_text(message)}
+                                              for message in context["messages"] if message["id"] in scoped]
+                prompt_context["first_coverage_ids"] = [evidence_id for evidence_id in
+                    context.get("first_coverage_ids", []) if evidence_id in scoped]
             return ([{"role": "system", "content": instruction}] if instruction else []) + [{"role": "user", "content": self.render(stage, prompt_context)}]
         if repair:
             request["messages"] = repair_messages(repair)
@@ -262,6 +345,9 @@ class LLMClient:
                         raise AppError("LLM_AUTH_FAILED", "模型密钥无效或没有此模型权限，请检查设置。", 401)
                     if response.status_code == 429:
                         raise AppError("LLM_RATE_LIMITED", "模型服务限流，请稍后继续任务。", 429)
+                    if 400 <= response.status_code < 500:
+                        raise AppError("LLM_BAD_REQUEST",
+                                       f"模型服务返回 HTTP {response.status_code}；请核对模型 ID、请求参数和输出上限。", 502)
                     if response.status_code >= 400:
                         raise AppError("LLM_REQUEST_FAILED", f"模型服务返回 HTTP {response.status_code}；请核对模型 ID、适配器参数和额度。", 502)
                     body = response.json()
@@ -297,15 +383,27 @@ class LLMClient:
                     if repair:
                         field = repair["field"]
                         replacements = document.get(field)
-                        retract_quotes = stage == "extract_quotes" and replacements == []
-                        if not isinstance(replacements, list) or (not retract_quotes and len(replacements) != len(repair["errors"])):
+                        retract_invalid = stage in ("extract_quotes", "nuwa_research", "full_map") and replacements == []
+                        if not isinstance(replacements, list) or (not retract_invalid and len(replacements) != len(repair["errors"])):
                             document = None
                             raise ValueError("局部修复必须逐一返回所有错误条目，数量不得变化")
+                        if stage == "full_map" and not retract_invalid:
+                            scoped = repair_scope_ids(repair)
+                            if any(not isinstance(item, dict) or not set(item.get("evidence", [])) <= scoped
+                                   for item in replacements):
+                                document = None
+                                raise ValueError("Map 局部修复只能引用错误条目提供的消息 ID")
                         merged = {**repair["document"], field: list(repair["document"][field])}
-                        if retract_quotes:
+                        if retract_invalid:
                             withdrawn = repair["errors"]
                             rejected = {item["index"] for item in withdrawn}
                             merged[field] = [item for index, item in enumerate(merged[field]) if index not in rejected]
+                            if stage == "nuwa_research":
+                                gap = "部分研究候选缺乏可核实的消息依据，已撤回。"
+                                gaps = list(merged.get("gaps", []))
+                                if gap not in gaps and len(gaps) < 12:
+                                    gaps.append(gap)
+                                merged["gaps"] = gaps
                         else:
                             for error, replacement in zip(repair["errors"], replacements):
                                 merged[field][error["index"]] = replacement
@@ -324,14 +422,13 @@ class LLMClient:
                         if expand_leaf:
                             write_json(growth_path, {"growth": growth})
                             continue
-                    if exc.code in ("LLM_AUTH_FAILED", "LLM_REQUEST_FAILED") and response is not None and response.status_code < 500:
+                    if exc.code in ("LLM_AUTH_FAILED", "LLM_BAD_REQUEST") and response is not None and response.status_code < 500:
                         raise
                     last_error = exc.message
                     last_code = exc.code
                 except (ValueError, KeyError, TypeError, ValidationError) as exc:
                     if isinstance(exc, ValidationError):
-                        first = exc.errors(include_input=False)[0]
-                        detail = ".".join(map(str, first["loc"])) + ": " + first["type"]
+                        detail = validation_error_detail(exc)
                     elif isinstance(exc, json.JSONDecodeError):
                         detail = f"JSON 无效（行 {exc.lineno}，列 {exc.colno}）"
                     elif type(exc) is ValueError:
@@ -344,11 +441,20 @@ class LLMClient:
                     if candidate:
                         repair = candidate
                         write_json(recovery, repair)
-                    request["messages"] = repair_messages(repair) if repair else initial_messages + [
-                        {"role": "user", "content": "校验失败，请简洁地按 schema 重新输出 JSON，引用只能使用已给出的证据 ID。错误：" + detail}]
+                    guidance = "校验失败，请简洁地按 schema 重新输出 JSON，引用只能使用已给出的证据 ID。错误：" + detail
+                    if stage == "distill_persona" and ".evidence 引用了未提供或不属于当前人物的消息 ID" in detail:
+                        guidance += (" evidence 只能使用输入 observations 的 evidence 中已有的消息 ID；"
+                                     "stats 是统计信息，统计字段名、字段路径和统计值都不能作为 evidence。"
+                                     "没有消息证据支持的结论请删除或列为未知，不要编造或替换证据。")
+                    if stage == "nuwa_synthesize" and isinstance(exc, json.JSONDecodeError):
+                        request["messages"] = compact_synthesis_messages(context, "上一次响应 JSON 无效；请从头生成。")
+                    else:
+                        request["messages"] = repair_messages(repair) if repair else initial_messages + [
+                            {"role": "user", "content": guidance}]
                 except (httpx.HTTPError, TimeoutError):
                     last_error = "无法连接模型服务，请检查网络和服务地址；数据仍保存在本机。"
                     last_code = "LLM_UNREACHABLE"
+                    raise AppError(last_code, last_error + " 服务恢复后可从检查点继续。", 502)
                 finally:
                     if job_id:
                         async with self.budget_lock:

@@ -7,7 +7,7 @@ from echotrace.llm.client import build_request
 from echotrace.llm.tokenizer import count_tokens
 from echotrace.util import AppError
 
-PLANNER_VERSION = "full-open-map-v4"
+PLANNER_VERSION = "full-open-map-v5"
 STAGES = ("full_map", "extract_quotes")
 
 

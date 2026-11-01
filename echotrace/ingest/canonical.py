@@ -1,5 +1,6 @@
 """Source-order message view shared by distillation and fingerprint checks."""
 import hashlib
+import json
 
 from echotrace.util import AppError, dumps
 
@@ -9,12 +10,22 @@ FINGERPRINT_FIELDS = ("sequence", "evidence_id", "msg_id", "ts", "sender", "text
 
 def model_message(row):
     """Return the stable fields allowed in a model-facing message view."""
+    text = row["text"]
+    if isinstance(text, str) and text.lstrip().startswith("{"):
+        try:
+            structured = json.loads(text)
+        except ValueError:
+            structured = None
+        if (isinstance(structured, dict) and isinstance(structured.get("text"), str)
+                and isinstance(structured.get("elements"), list)
+                and {"html", "resources", "mentions"} <= structured.keys()):
+            text = structured["text"] or "[非文本消息]"
     return {
         "id": row["evidence_id"],
         "sequence": row["sequence"],
         "ts": row["ts"],
         "sender": row["sender"],
-        "text": row["text"],
+        "text": text,
         "kind": row["kind"],
     }
 

@@ -5,37 +5,12 @@ from copy import deepcopy
 from echotrace.llm.budget import plan_request_budget
 from echotrace.llm.client import build_request
 from echotrace.distill.planner import full_map_context
+from echotrace.distill.source_text import authored_text
 from echotrace.util import AppError, dumps, read_json, write_json
 
 
 def _speaker(message):
     return message.get("sender")
-
-
-def normalize_full_map_evidence_ids(document, allowed_ids):
-    """Repair only unambiguous missing zero-padding in structured Evidence IDs."""
-    allowed = set(allowed_ids)
-    corrections = []
-    for field in ("findings", "contradictions"):
-        for item_index, item in enumerate(document.get(field, [])):
-            evidence = item.get("evidence", [])
-            for evidence_index, original in enumerate(evidence):
-                if original in allowed or not isinstance(original, str) or not original.startswith("m"):
-                    continue
-                digits = original[1:]
-                if not digits.isdigit() or not digits or len(digits) >= 6:
-                    continue
-                corrected = "m" + digits.zfill(6)
-                if corrected not in allowed:
-                    continue
-                evidence[evidence_index] = corrected
-                corrections.append({
-                    "path": f"output.{field}[{item_index}].evidence[{evidence_index}]",
-                    "original": original,
-                    "corrected": corrected,
-                    "reason": "缺失 Evidence ID 前导零；补齐后唯一命中当前授权范围。",
-                })
-    return corrections
 
 
 def validate_findings(document, messages, allowed_ids, owned_ids=None):
@@ -63,7 +38,7 @@ def validate_findings(document, messages, allowed_ids, owned_ids=None):
             if source_kind == "inference" and (not item.get("inferred") or not str(item.get("note", "")).strip()):
                 raise ValueError("推断必须明确标记并注明依据")
             quote = item.get("quote", "")
-            if quote and not any(quote in message.get("text", "") for message in targets):
+            if quote and not any(quote in authored_text(message) for message in targets):
                 raise ValueError("quote 必须逐字出自目标本人消息")
     return result
 
@@ -103,7 +78,6 @@ async def map_chunk(llm, jobs, job_id, payload, messages, owned_ids, path, finge
             job_id,
             payload,
             lambda document: validate_findings(document, messages, allowed_ids, owned_ids),
-            normalizer=lambda document: normalize_full_map_evidence_ids(document, allowed_ids),
             max_attempts=2,
         )
         result = {"fingerprint": fingerprint, "status": "succeeded", "output": output}

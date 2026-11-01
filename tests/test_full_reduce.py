@@ -7,12 +7,11 @@ import pytest
 from echotrace.distill.full_reduce import (
     deduplicate_findings,
     map_chunk,
-    normalize_full_map_evidence_ids,
     plan_reduce_groups,
     reduce_findings,
     validate_findings,
 )
-from echotrace.distill.pipeline import map_request_fingerprint
+from echotrace.distill.pipeline import map_request_fingerprint, reusable_chunk_result, phase4_failure
 from echotrace.distill.planner import full_map_context, stage_context
 from echotrace.distill.radar import timeline_events
 from echotrace.llm.schemas import SCHEMAS
@@ -50,6 +49,145 @@ def test_full_map_accepts_open_topic_and_direct_target_evidence():
     validated = validate_findings(parsed, _messages(), {"m000001", "m000002", "m000003"})
 
     assert validated["findings"][0]["topic"] == "自定义开放主题"
+
+
+async def test_full_map_repairs_only_invalid_quote_row(app):
+    messages = _messages()
+    valid = _finding(topic="有效观察")
+    invalid = _finding(topic="错误引文", quote="虚构但不在本人发言中的句子")
+    repaired = _finding(topic="错误引文", quote="先看看大家哪天有空", evidence=["m000002"])
+    calls = 0
+
+    def provider(request):
+        nonlocal calls
+        calls += 1
+        sent = json.loads(request.content)
+        if calls == 1:
+            output = {"findings": [valid, invalid], "open_questions": []}
+        else:
+            repair = json.loads(sent["messages"][-1]["content"].split("输入：\n", 1)[-1])
+            assert len(repair["output_repair"]["items"]) == 1
+            assert repair["output_repair"]["items"][0]["index"] == 1
+            assert "quote" in repair["output_repair"]["items"][0]["error"]
+            assert [message["id"] for message in repair["messages"]] == ["m000002"]
+            output = {"findings": [repaired]}
+        return httpx.Response(200, json={"choices": [{"message": {"content": dumps(output)},
+                                                    "finish_reason": "stop"}],
+                                         "usage": {"prompt_tokens": 100, "completion_tokens": 50,
+                                                   "total_tokens": 150}})
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    output = await app.state.llm.call("full_map", full_map_context(messages, ["m000002", "m000003"], "虚构人物"),
+                                      {m["id"] for m in messages}, validator=lambda doc: validate_findings(
+                                          doc, messages, {m["id"] for m in messages}), max_attempts=2)
+
+    assert calls == 2
+    assert output["findings"] == [SCHEMAS["full_map"].model_validate(
+        {"findings": [valid, repaired]}).model_dump()["findings"][0],
+                                  SCHEMAS["full_map"].model_validate(
+        {"findings": [valid, repaired]}).model_dump()["findings"][1]]
+
+
+async def test_full_map_resume_repairs_saved_invalid_row_without_repeating_whole_map(app):
+    messages = _messages()
+    valid = _finding(topic="有效观察")
+    invalid = _finding(topic="错误引文", quote="不属于目标本人原话")
+    context = full_map_context(messages, ["m000002", "m000003"], "虚构人物")
+    job_id = extraction_job(app.state)
+    suffix = hashlib.sha256(dumps(context).encode()).hexdigest()[:12]
+    review = app.state.db.root / "review" / f"{job_id}-full_map-{suffix}.json"
+    review.parent.mkdir(parents=True, exist_ok=True)
+    write_json(review, {"raw": dumps({"findings": [valid, invalid], "open_questions": []}),
+                        "needs_review": True, "error": "模型输出校验失败：quote 必须逐字出自目标本人消息"})
+    calls = 0
+
+    def provider(request):
+        nonlocal calls
+        calls += 1
+        sent = json.loads(request.content)
+        repair = json.loads(sent["messages"][-1]["content"].split("输入：\n", 1)[-1])
+        assert len(repair["output_repair"]["items"]) == 1
+        assert repair["output_repair"]["items"][0]["index"] == 1
+        return httpx.Response(200, json={"choices": [{"message": {"content": dumps({"findings": []})},
+                                                    "finish_reason": "stop"}],
+                                         "usage": {"prompt_tokens": 100, "completion_tokens": 50,
+                                                   "total_tokens": 150}})
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    output = await app.state.llm.call("full_map", context, {m["id"] for m in messages}, job_id,
+                                      validator=lambda doc: validate_findings(
+                                          doc, messages, {m["id"] for m in messages}), max_attempts=2)
+
+    assert calls == 1
+    assert len(output["findings"]) == 1
+    assert output["findings"][0]["topic"] == "有效观察"
+    assert review.exists()
+    withdrawn = list((app.state.db.root / "review").glob("withdrawn-map-*.json"))
+    assert len(withdrawn) == 1
+
+
+async def test_full_map_quote_repair_sees_authored_text_without_embedded_reply(app):
+    messages = [{**_messages()[1], "text": dumps({"text": "虚构本人正文",
+                 "elements": [{"type": "reply", "data": {"content": "虚构嵌入引文"}}]})}]
+    calls = 0
+
+    def provider(request):
+        nonlocal calls
+        calls += 1
+        sent = json.loads(request.content)
+        if calls == 2:
+            repair = json.loads(sent["messages"][-1]["content"].split("输入：\n", 1)[-1])
+            assert repair["messages"][0]["text"] == "虚构本人正文"
+        output = {"findings": [_finding(quote="虚构嵌入引文" if calls == 1 else "虚构本人正文")]}
+        return httpx.Response(200, json={"choices": [{"message": {"content": dumps(output)},
+                                                    "finish_reason": "stop"}],
+                                         "usage": {"prompt_tokens": 100, "completion_tokens": 50,
+                                                   "total_tokens": 150}})
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    output = await app.state.llm.call("full_map", full_map_context(messages, ["m000002"], "虚构人物"),
+                                      {"m000002"}, validator=lambda doc: validate_findings(
+                                          doc, messages, {"m000002"}), max_attempts=2)
+    assert calls == 2
+    assert output["findings"][0]["quote"] == "虚构本人正文"
+
+
+def test_full_map_aggregate_checkpoint_requires_current_fingerprint():
+    old = {"observations": [_finding()], "phase4_map_status": "succeeded"}
+    assert reusable_chunk_result(old, "new-fingerprint", full_mode=True) is None
+    current = {**old, "map_fingerprint": "new-fingerprint"}
+    assert reusable_chunk_result(current, "new-fingerprint", full_mode=True) == current
+    assert reusable_chunk_result(old, "new-fingerprint", full_mode=False) == old
+
+
+def test_phase4_preserves_configuration_failure_code_in_job_status():
+    failed = [{"chunk": "00000.json", "error": {"code": "LLM_BAD_REQUEST", "message": "虚构 HTTP 400"}},
+              {"chunk": "00001.json", "error": {"code": "LLM_BAD_REQUEST", "message": "虚构 HTTP 400"}}]
+    error = phase4_failure(failed)
+    assert error.code == "LLM_BAD_REQUEST"
+    assert "模型配置" in error.message
+    assert "虚构" not in error.message
+
+
+def test_phase4_quote_failure_reports_safe_reason_and_recovery():
+    failed = [{"chunk": "00000.json", "error": {"code": "LLM_OUTPUT_INVALID",
+              "message": "模型输出校验失败：quote 必须逐字出自目标本人消息"}}]
+
+    error = phase4_failure(failed)
+
+    assert error.code == "PHASE4_INCOMPLETE"
+    assert "引文" in error.message
+    assert "局部修复" in error.message
+
+
+def test_phase4_preserves_budget_failure_instead_of_calling_it_model_output():
+    failed = [{"chunk": "00000.json", "error": {"code": "TOKEN_BUDGET_EXCEEDED",
+              "message": "已到 token 预算上限，检查点已保存。提高预算后可继续。"}}]
+
+    error = phase4_failure(failed)
+
+    assert error.code == "TOKEN_BUDGET_EXCEEDED"
+    assert "预算" in error.message
 
 
 def test_full_map_context_identifies_named_target_and_other_speaker():
@@ -135,32 +273,11 @@ def test_full_map_request_fingerprint_changes_with_role_context():
     assert first != second
 
 
-def test_full_map_evidence_normalizer_only_repairs_unique_zero_padding_matches():
-    document = {
-        "findings": [
-            _finding(evidence=["m000002", "m00003", "not-an-id", "m99999"]),
-        ],
-        "open_questions": [],
-    }
-
-    corrections = normalize_full_map_evidence_ids(document, {"m000002", "m000003"})
-
-    assert document["findings"][0]["evidence"] == ["m000002", "m000003", "not-an-id", "m99999"]
-    assert corrections == [{
-        "path": "output.findings[0].evidence[1]",
-        "original": "m00003",
-        "corrected": "m000003",
-        "reason": "缺失 Evidence ID 前导零；补齐后唯一命中当前授权范围。",
-    }]
-
-
-def test_full_map_evidence_normalizer_does_not_bypass_duplicate_validation():
-    document = {"findings": [_finding(evidence=["m000002", "m00002"])], "open_questions": []}
-
-    normalize_full_map_evidence_ids(document, {"m000002"})
-
-    with pytest.raises(ValueError, match="重复"):
-        validate_findings(document, _messages(), {"m000002"})
+def test_full_map_rejects_unverified_zero_padding_and_duplicates():
+    for evidence in (["m00002"], ["m000002", "m000002"]):
+        with pytest.raises(ValueError):
+            validate_findings({"findings": [_finding(evidence=evidence)]},
+                              _messages(), {"m000002"})
 
 
 def test_open_topic_can_explicitly_feed_timeline(app, imported):
@@ -236,7 +353,7 @@ async def test_full_map_repairs_once_then_reuses_success_checkpoint(app, tmp_pat
     def provider(request):
         body = json.loads(request.content)
         calls.append(body)
-        output = {"findings": [_finding(evidence=["m999999"] if len(calls) == 1 else ["m000002"])],
+        output = {"findings": [_finding(quote="不属于目标本人原话" if len(calls) == 1 else "先看看大家哪天有空")],
                   "open_questions": []}
         return httpx.Response(200, json={
             "choices": [{"message": {"content": dumps(output)}, "finish_reason": "stop"}],
@@ -254,7 +371,36 @@ async def test_full_map_repairs_once_then_reuses_success_checkpoint(app, tmp_pat
     assert first == second
     assert first["status"] == "succeeded"
     assert len(calls) == 2
-    assert "校验失败" in calls[1]["messages"][-1]["content"]
+    repair = json.loads(calls[1]["messages"][-1]["content"].split("输入：\n", 1)[-1])["output_repair"]
+    assert len(repair["items"]) == 1
+    assert "quote" in repair["items"][0]["error"]
+
+
+async def test_full_map_does_not_autocorrect_plausible_evidence_id(app, tmp_path, monkeypatch):
+    import echotrace.llm.client as client_module
+
+    async def no_wait(_):
+        pass
+
+    monkeypatch.setattr(client_module.asyncio, "sleep", no_wait)
+    calls = []
+
+    def provider(request):
+        calls.append(json.loads(request.content))
+        output = {"findings": [_finding(evidence=["m00002" if len(calls) == 1 else "m000002"])],
+                  "open_questions": []}
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": dumps(output)}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+        })
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    result = await map_chunk(app.state.llm, app.state.jobs, extraction_job(app.state), {},
+                             _messages(), {"m000002"}, tmp_path / "bad-id.json", "same")
+
+    assert result["status"] == "failed"
+    assert len(calls) == 2
+    assert "output.findings[0].evidence" in calls[1]["messages"][-1]["content"]
 
 
 async def test_full_map_stops_after_one_failed_repair_and_records_failure(app, tmp_path, monkeypatch):
@@ -286,7 +432,7 @@ async def test_full_map_stops_after_one_failed_repair_and_records_failure(app, t
     assert read_json(path) == result
 
 
-async def test_full_map_recovers_exact_saved_review_without_provider_call(app, tmp_path):
+async def test_full_map_does_not_recover_old_autocorrected_review(app, tmp_path):
     s = app.state
     job_id = extraction_job(s)
     context = full_map_context(_messages(), ["m000002"], "B")
@@ -299,7 +445,17 @@ async def test_full_map_recovers_exact_saved_review_without_provider_call(app, t
         "error": "模型输出校验失败：output.findings[0].evidence 引用了未提供或不属于当前人物的消息 ID",
     })
     original_review = review_path.read_bytes()
-    s.llm.transport = httpx.MockTransport(lambda _: pytest.fail("must recover locally"))
+    calls = []
+
+    def provider(request):
+        calls.append(1)
+        output = {"findings": [_finding(evidence=["m000002"])], "open_questions": []}
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": dumps(output)}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+        })
+
+    s.llm.transport = httpx.MockTransport(provider)
     usage_before = s.db.one("SELECT COUNT(*) AS n FROM token_usage WHERE job_id=?", (job_id,))["n"]
 
     result = await map_chunk(s.llm, s.jobs, job_id, {}, _messages(), {"m000002"},
@@ -308,11 +464,8 @@ async def test_full_map_recovers_exact_saved_review_without_provider_call(app, t
     assert result["status"] == "succeeded"
     assert result["output"]["findings"][0]["evidence"] == ["m000002"]
     assert review_path.read_bytes() == original_review
-    audit = read_json(next((s.db.root / "review").glob("attribution-*.json")))
-    assert audit["stage"] == "full_map"
-    assert audit["corrections"][0]["original"] == "m00002"
-    assert audit["corrections"][0]["corrected"] == "m000002"
-    assert s.db.one("SELECT COUNT(*) AS n FROM token_usage WHERE job_id=?", (job_id,))["n"] == usage_before
+    assert calls == [1]
+    assert s.db.one("SELECT COUNT(*) AS n FROM token_usage WHERE job_id=?", (job_id,))["n"] > usage_before
 
 
 @pytest.mark.parametrize("case", ["wrong_context", "unrepairable_id"])

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import shutil
 import time
 import webbrowser
@@ -26,13 +27,28 @@ class QCEClient:
         base = loopback_url(settings["base_url"])
         try:
             async with httpx.AsyncClient(timeout=20, trust_env=False, transport=self.transport, follow_redirects=False) as client:
-                response = await client.request(method, base + path, headers={"Authorization": "Bearer " + settings["token"]}, **kwargs)
+                response = await client.request(method, base + path, headers={"Authorization": "Bearer " + settings["token"], "X-Access-Token": settings["token"]}, **kwargs)
                 if response.status_code == 401:
                     raise AppError("QCE_AUTH_FAILED", "QCE Token 无效，请在 QCE 控制台重新复制。")
                 if response.status_code == 503:
                     raise AppError("QCE_STANDALONE_MODE", "QCE 当前为独立查看模式或 QQ 未登录，请启动完整登录环境。")
                 if response.status_code == 409:
                     raise AppError("TASK_STILL_RUNNING", "QCE 任务仍在运行，请先取消再删除。", 409)
+                if response.status_code == 404:
+                    raise AppError("QCE_NOT_FOUND", "QCE 当前版本不提供此接口。", 404)
+                if response.status_code >= 400:
+                    operation = ("创建导出任务" if path == "/api/messages/roaming/export"
+                                 else "查询用户" if path == "/api/users/lookup"
+                                 else "查询任务" if path.startswith("/api/tasks/")
+                                 else "访问 QCE 接口")
+                    try:
+                        body = response.json()
+                        error = body.get("error") if isinstance(body, dict) else None
+                        code = error.get("code") if isinstance(error, dict) else None
+                    except ValueError:
+                        code = None
+                    detail = f"，代码 {code}" if isinstance(code, str) and re.fullmatch(r"[A-Z][A-Z_]{2,63}", code) else ""
+                    raise AppError("QCE_UPSTREAM_FAILED", f"QCE {operation}失败（HTTP {response.status_code}{detail}）。", 502)
                 response.raise_for_status()
                 if response.status_code == 204:
                     return {}
@@ -40,12 +56,26 @@ class QCEClient:
                 if data.get("success") is False:
                     raise AppError("QCE_REQUEST_FAILED", "QCE 未接受请求，请检查 QCE 控制台。")
                 return data.get("data", data)
-        except httpx.HTTPError as exc:
+        except httpx.RequestError as exc:
             raise AppError("QCE_UNREACHABLE", "无法连接本机 QCE。请先安装、启动，再检查地址和 Token。", 502) from exc
 
     async def detect(self):
         try:
-            data = await self.request("GET", "/api/health")
+            try:
+                data = await self.request("GET", "/health")
+            except AppError as exc:
+                if exc.code != "QCE_NOT_FOUND":
+                    raise
+                data = await self.request("GET", "/api/health")
+            else:
+                try:
+                    info = await self.request("GET", "/api/system/info")
+                    data = {**data, "version": info.get("version", "未知")}
+                except AppError as exc:
+                    if exc.code in ("QCE_AUTH_FAILED", "QCE_UPSTREAM_FAILED"):
+                        raise
+            if data.get("online") is False:
+                raise AppError("QCE_STANDALONE_MODE", "QCE 可达，但 QQ 未在线。")
             return {"installed": True, "reachable": True, "version": data.get("version", "未知"),
                     "standalone": data.get("mode") == "standalone", "token_required": False, "details": data}
         except AppError as exc:
