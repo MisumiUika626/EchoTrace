@@ -27,8 +27,11 @@ DEFAULTS = {
 
 def loopback_url(url: str) -> str:
     p = urlparse(url)
-    if p.scheme not in {"http", "https"} or p.hostname not in {"127.0.0.1", "localhost", "::1"} or p.username:
-        raise AppError("LOCAL_ONLY", "QCE 地址必须是本机回环地址。")
+    allowed = {"127.0.0.1", "localhost", "::1"}
+    if os.environ.get("ECHOTRACE_DOCKER") == "1":
+        allowed.add("host.docker.internal")
+    if p.scheme not in {"http", "https"} or p.hostname not in allowed or p.username:
+        raise AppError("LOCAL_ONLY", "QCE 地址必须是本机地址。")
     return url.rstrip("/")
 
 

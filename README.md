@@ -6,6 +6,22 @@
 
 ## 安装与启动
 
+### Docker Compose（单机）
+
+安装 Docker Desktop（或 Docker Engine 与 Compose）后，在项目根目录运行。Linux 上先用 `mkdir -p data` 创建数据目录；默认以 UID/GID 1000 运行，若本机账户不同，可在启动前设置 `ECHOTRACE_UID` 和 `ECHOTRACE_GID`。
+
+```bash
+docker compose up -d --build
+```
+
+浏览器打开 <http://127.0.0.1:8765>；查看状态用 `docker compose ps`，查看日志用 `docker compose logs -f echotrace`，停止用 `docker compose down`。再次启动可用 `docker compose up -d`。Compose 只向宿主机回环地址开放端口，前端和 API 由同一个容器提供。首次构建需要网络下载镜像及依赖。
+
+容器内数据目录是 `/app/data`，映射到项目的 `./data`；重建或停止容器不会删除聊天、设置与人物 Skill。备份前先执行 `docker compose down`，再复制整个 `data/`，其中含明文聊天和密钥。Docker 版 CLI 可运行 `docker compose exec echotrace echotrace --help`；导入宿主机文件时，先把文件放进 `data/`，再以 `/app/data/文件名` 作为容器内路径。
+
+QCE 仍需用户在宿主机自行安装、登录和启动。容器内的 `127.0.0.1` 指向容器自身；如需连接宿主机 QCE，在设置中改为 `http://host.docker.internal:40653`。若 QCE 仅监听宿主机回环地址而 Docker 无法转发到该地址，需要在 QCE 侧配置宿主机网关可达的监听地址；请勿将 QCE 暴露到公网。此 Docker 接入尚未经过真实 QCE 联测，本地文件导入不依赖 QCE。
+
+### Python / Node 本机运行
+
 需要 Python 3.11+、Node.js 22+ 和 npm。以下在项目根目录用 PowerShell 执行；安装和构建依赖时需要网络：
 
 ```powershell
