@@ -7,9 +7,96 @@ import httpx
 
 from conftest import claim
 from echotrace.distill.canonical_skill import REQUIRED_CANONICAL_FILES, validate_canonical_skill
-from echotrace.distill.nuwa import DIMENSIONS, select_framework, select_research_anchors, synthesis_context, synthesis_feedback
+from echotrace.distill.nuwa import DIMENSIONS, select_framework, select_research_anchors, synthesis_context, synthesis_feedback, blocking_checks_passed, evidence_route, nuwa_status, request_evidence_ids
+
+
+def test_synthesis_allows_only_evidence_ids_actually_sent_as_known_sources():
+    context = {"research": [{"findings": [{"evidence": ["m000002"]}]}],
+               "known_source_messages": [{"id": "m000159", "text": "已提供原话"}],
+               "feedback": []}
+    allowed = request_evidence_ids("nuwa_synthesize", context)
+    assert allowed == {"m000002", "m000159"}
+    assert "m999999" not in allowed
+
+
+async def test_synthesis_reuses_validated_same_job_review_without_provider(app, model):
+    from echotrace.llm.client import build_request
+    from echotrace.util import dumps, write_json
+
+    s = app.state
+    context = {"research": [{"findings": [{"evidence": ["m000001", "m000003"]}]}],
+               "known_source_messages": [{"id": "m000002", "sender": "them", "text": "已提供原话"}],
+               "summary_only": False, "expression_statistics": {}, "feedback": []}
+    request = build_request(s.llm, "nuwa_synthesize", s.llm.settings(), context)
+    response = model(httpx.Request("POST", "http://fiction.invalid", content=dumps(request).encode()))
+    output = json.loads(response.json()["choices"][0]["message"]["content"])
+    output["candidates"][0]["evidence"] = ["m000001", "m000002"]
+    output["candidates"][0]["scenarios"][0]["evidence"] = ["m000002"]
+    job_id = "recovered-synthesis"
+    s.db.execute("INSERT INTO jobs(id,kind,status,payload) VALUES(?,?,?,?)",
+                 (job_id, "distill", "running", dumps({"token_limit": 100000})))
+    suffix = hashlib.sha256(dumps(context).encode()).hexdigest()[:12]
+    write_json(s.db.root / "review" / f"{job_id}-nuwa_synthesize-{suffix}.json",
+               {"raw": dumps(output), "error": "模型输出校验失败：output.candidates[0].evidence 引用了未提供或不属于当前人物的消息 ID"})
+    def reject(_):
+        raise AssertionError("valid review should not call provider")
+    s.llm.transport = httpx.MockTransport(reject)
+    recovered = await s.llm.call("nuwa_synthesize", context,
+                                 request_evidence_ids("nuwa_synthesize", context), job_id,
+                                 validator=lambda result: None)
+    assert recovered["candidates"][0]["evidence"] == ["m000001", "m000002"]
+
+
+def test_sparse_nuwa_checks_are_reported_without_blocking():
+    checks = [{"id": "model-coverage", "passed": False}, {"id": "tension-coverage", "passed": False},
+              {"id": "known-coverage", "passed": False}, {"id": "primary-coverage", "passed": False},
+              {"id": "voice-length", "passed": False}]
+    assert blocking_checks_passed(checks)
+    assert not blocking_checks_passed(checks + [{"id": "known1", "passed": False}])
+    assert not blocking_checks_passed(checks + [{"id": "edge-label", "passed": False}])
+
+
+def test_evidence_route_identifies_stage_that_dropped_known_source():
+    plan = {"known": [{"id": "known1", "expected": {"evidence": ["m000093"]}}]}
+    packet = {"evidence_messages": [{"id": "m000093", "sender": "them", "text": "原话"}]}
+    route = evidence_route(packet, [], {}, "# Skill\n", plan)
+    assert route["known_source_ids"] == ["m000093"]
+    assert route["dropped_at"]["m000093"] == "research"
+    assert "原话" not in str(route)
+
+
+def test_nuwa_status_distinguishes_review_from_hard_format_failure():
+    assert nuwa_status(False, [{"id": "known1", "passed": False}], True, False) == "needs_review"
+    assert nuwa_status(False, [{"id": "known1", "passed": False}], False, False) == "degraded"
+    assert nuwa_status(True, [], True, False) == "passed"
+
+
+def test_failed_known_feedback_includes_source_evidence():
+    tested = {"checks": [{"id": "known2", "passed": False, "reason": "漏掉直接立场"}], "improvements": []}
+    plan = {"known": [{"id": "known2", "expected": {"evidence": ["m000093"]}}]}
+    feedback = synthesis_feedback(tested, {"checks": []}, plan)
+    assert any("known2" in item and "m000093" in item for item in feedback)
+
+
+def test_synthesis_receives_known_test_source_messages_without_expected_answers():
+    packet = {"expression_statistics": {}, "summary_only": False,
+              "evidence_messages": [{"id": "m000093", "role": "them", "text": "团队要好好沟通"}]}
+    plan = {"known": [{"id": "known2", "question": "团队怎么合作？",
+                       "expected": {"text": "标准答案不得泄露", "evidence": ["m000093"]}}]}
+    context = synthesis_context(packet, [], [], plan)
+    assert context["known_source_messages"] == packet["evidence_messages"]
+    assert "标准答案不得泄露" not in str(context)
 from echotrace.distill.persona import active_dir
-from echotrace.distill.skill_writer import citation_ids
+from echotrace.distill.skill_writer import citation_ids, quality_check
+
+
+def test_sparse_skill_format_reports_missing_models_as_advisory(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    skill = tmp_path / "SKILL.md"
+    skill.write_text("# 人物\n\n## 表达DNA\n\n## 观察到的张力\n无足够证据，不虚构矛盾。\n\n## 诚实边界\n- 一\n- 二\n- 三\n\n一手来源 evidence: m000001\n", encoding="utf-8")
+    quality = quality_check(skill)
+    assert quality["passed"] is True
+    assert any(x["name"] == "心智模型数量" and not x["passed"] for x in quality["checks"])
 from echotrace.llm.client import estimate_tokens
 from echotrace.llm.nuwa_skill import DOCUMENTS, load_nuwa_skill
 from echotrace.util import AppError, read_json, write_json
@@ -241,7 +328,7 @@ async def test_research_artifacts_and_blind_independent_validation(app, imported
         assert targets and any(set(ob["evidence"]) <= targets for ob in ctx["observations"])
     for stage, ctx in calls:
         if stage == "NuwaSynthesis":
-            assert set(ctx) == {"research", "expression_statistics", "summary_only", "feedback"}
+            assert set(ctx) == {"research", "known_source_messages", "expression_statistics", "summary_only", "feedback"}
             assert "observations" not in ctx and "evidence_messages" not in ctx
             research_ids = {
                 evidence_id
@@ -377,7 +464,7 @@ async def test_semantic_failures_stop_after_two_repairs_and_format_recheck_prese
     await finish(s, s.jobs.create("distill", {"contact_id": cid, "consent": True, "token_limit": 2000000}))
     root = active_dir(s.db, cid)
     report = read_json(root / "nuwa_report.json")
-    assert report["repair_rounds"] == 2 and report["status"] == "degraded"
+    assert report["repair_rounds"] == 2 and report["status"] == "needs_review"
     assert sum(stage == "NuwaSynthesis" for stage, _, _ in model.calls) == 3
     assert read_json(root / "skill_quality.json")["passed"]
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:

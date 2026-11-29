@@ -9,7 +9,9 @@ export default function NuwaReport({report}:{report:any}) {
  if (!report) return <section className="panel nuwa-report"><h3>女娲流程</h3><p className="muted">此版本尚无完整女娲流程报告。使用「模型重跑 Skill」补齐六维调研、筛选、独立验证和精炼。</p></section>;
  const validation=report.validation;
  return <section className="panel nuwa-report">
-  <div className="section-heading"><h3>女娲 · 本地语料流程</h3><Badge tone={report.status==='passed'?'green':'amber'}>{report.status==='passed'?'验证通过':'已交付 · 有薄弱项'}</Badge></div>
+  <div className="section-heading"><h3>女娲 · 本地语料流程</h3><Badge tone={report.status==='passed'?'green':'amber'}>{report.status==='passed'?'验证通过':report.status==='needs_review'?'待复核 · 未发布正式 Skill':'已交付 · 有薄弱项'}</Badge></div>
+  {report.richness?.advisory_failures?.length>0&&<p className="footnote">画像丰富度提示：{report.richness.advisory_failures.join('、')}；数量不足不会自动否定有证据的结论。</p>}
+  {report.evidence_route&&Object.keys(report.evidence_route.dropped_at||{}).length>0&&<p className="footnote">阶段证据对账：{Object.entries(report.evidence_route.dropped_at).map(([id,stage])=>`${id} → ${stage}`).join('；')}。</p>}
   <p className="footnote">{report.note}</p>
   <div className="nuwa-counts"><span>{report.models} 个心智模型</span><span>{report.heuristics} 条启发式</span><span>修复 {report.repair_rounds}/2 轮</span></div>
   <details open><summary>六维调研摘要</summary><div className="nuwa-table"><table><thead><tr><th>维度</th><th>发现 / 消息</th><th>薄弱处</th></tr></thead><tbody>{report.research.map((r:any)=><tr key={r.dimension}><td>{r.dimension}</td><td>{r.findings} / {r.sources}</td><td>{r.gaps.join('；')||'未报告'}</td></tr>)}</tbody></table></div></details>

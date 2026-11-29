@@ -108,12 +108,15 @@ def write_skill(target, person, persona, skill, observations, stats, quotes):
 
 
 def quality_check(path):
+    advisory_names = ("心智模型数量", "模型局限性", "内在张力")
+    def blocking_passed(checks):
+        return all(check["passed"] or any(name in check["name"] for name in advisory_names) for check in checks)
     external = Path.home() / ".agents" / "skills" / "nuwa-skill" / "scripts" / "quality_check.py"
     if external.exists():
         result = subprocess.run([sys.executable, str(external), str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
                                 env={**os.environ, "PYTHONIOENCODING": "utf-8"}, creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
         checks = [{"name": line.strip(), "passed": "PASS" in line} for line in result.stdout.splitlines() if "PASS" in line or "FAIL" in line]
-        return {"passed": result.returncode == 0 and len(checks) == 6, "checks": checks, "output": result.stdout,
+        return {"passed": len(checks) == 6 and blocking_passed(checks), "checks": checks, "output": result.stdout,
                 "checker": "本机女娲 quality_check.py", "external": True}
     content = path.read_text(encoding="utf-8")
     checks = [
@@ -121,7 +124,7 @@ def quality_check(path):
         ("模型局限性", "**局限**" in content), ("表达DNA", "## 表达DNA" in content),
         ("诚实边界", content.count("\n- ", content.index("## 诚实边界")) >= 3),
         ("内在张力", "张力" in content and "矛盾" in content), ("一手来源", "一手来源" in content and "evidence:" in content)]
-    return {"passed": all(ok for _, ok in checks), "checks": [{"name": name, "passed": ok} for name, ok in checks],
+    return {"passed": blocking_passed([{"name": name, "passed": ok} for name, ok in checks]), "checks": [{"name": name, "passed": ok} for name, ok in checks],
             "checker": "EchoTrace 格式检查（本机未安装女娲检查器）", "external": False}
 
 

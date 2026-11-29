@@ -263,7 +263,8 @@ class LLMClient:
         recover_sources = stage == "nuwa_research" and normalizer is not None
         recover_skill_citations = stage == "nuwa_respond" and bool(allowed_ids)
         recover_full_map_evidence = stage == "full_map" and normalizer is not None
-        if (recover_sources or recover_skill_citations or recover_full_map_evidence) and validator and job_id and not repair:
+        recover_synthesis_evidence = stage == "nuwa_synthesize" and bool(context.get("known_source_messages"))
+        if (recover_sources or recover_skill_citations or recover_full_map_evidence or recover_synthesis_evidence) and validator and job_id and not repair:
             # Nuwa stages retain raw review output, not extraction repair state.
             # Recover only this job/stage/exact context after all validations.
             # Research requires a deterministic label correction; blind answers

@@ -54,6 +54,20 @@ def test_missing_or_empty_required_file_fails_canonical_gate(tmp_path, broken):
     assert broken in result["failures"]
 
 
+def test_sparse_but_validated_skill_can_complete(tmp_path):
+    quality, report = canonical_tree(tmp_path)
+    from echotrace.distill.skill_writer import quality_check
+    skill = tmp_path / "skill/SKILL.md"
+    skill.write_text("# 人物\n\n## 表达DNA\n\n## 观察到的张力\n证据不足，不虚构矛盾。\n\n## 诚实边界\n- 一\n- 二\n- 三\n\n一手来源 evidence: m000001\n", encoding="utf-8")
+    quality.update(quality_check(skill))
+    quality["validation"] = [{"id": "known-coverage", "passed": False},
+                             {"id": "tension-coverage", "passed": False}]
+    report["validation"]["skill_sha256"] = hashlib.sha256(skill.read_bytes()).hexdigest()
+    result = validate_canonical_skill(tmp_path, AUTHORIZED, quality, report)
+    assert result["complete"] is True
+    assert result["gates"]["nuwa_quality"] is True
+
+
 def test_canonical_citations_must_resolve_in_scope_and_portable_packet(tmp_path):
     quality, report = canonical_tree(tmp_path)
     skill = tmp_path / "skill/SKILL.md"
