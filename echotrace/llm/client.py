@@ -207,12 +207,15 @@ class LLMClient:
                 for option in document.get("options", []):
                     if not isinstance(option, dict) or not isinstance(option.get("evidence"), list):
                         continue
-                    option["evidence"] = [
+                    normalized = [
                         int(evidence_id) if (isinstance(evidence_id, str) and evidence_id.isascii()
                                              and evidence_id.isdigit() and len(evidence_id) <= 20
                                              and evidence_id not in allowed_ids and int(evidence_id) in allowed_ids)
                         else evidence_id for evidence_id in option["evidence"]
                     ]
+                    option["evidence"] = list(dict.fromkeys(
+                        evidence_id for evidence_id in normalized if evidence_id in allowed_ids))
+                    option["evidence_dropped"] = len(normalized) - len(option["evidence"])
             parsed = SCHEMAS[stage].model_validate(document).model_dump()
             corrections = normalizer(parsed) if normalizer else []
             if require_correction and not corrections:

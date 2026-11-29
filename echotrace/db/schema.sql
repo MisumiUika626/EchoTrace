@@ -62,4 +62,9 @@ CREATE TABLE IF NOT EXISTS prompt_versions (
 CREATE TABLE IF NOT EXISTS backups (
  id TEXT PRIMARY KEY, contact_id INTEGER, payload JSON, interval_hours INTEGER,
  next_run INTEGER, enabled INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS polite_library (
+ id INTEGER PRIMARY KEY, seed_key TEXT UNIQUE, scene TEXT NOT NULL,
+ text TEXT NOT NULL, reminder TEXT NOT NULL DEFAULT '', source TEXT NOT NULL CHECK(source IN ('builtin','user')),
+ enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)), created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS polite_library_scene_enabled ON polite_library(scene,enabled,id);
 PRAGMA user_version=1;

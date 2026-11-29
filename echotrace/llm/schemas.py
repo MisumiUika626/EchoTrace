@@ -146,20 +146,37 @@ class Option(Record):
     strategy: Literal["safe", "warm", "honest"]
     text: str = Field(min_length=1)
     why: str
-    evidence: list[EvidenceId] = Field(min_length=1)
+    evidence: list[EvidenceId] = Field(default_factory=list, max_length=12)
     predicted_reaction: str
     risk: Risk
     follow_up: str
 
 
+class GeneralFallback(Record):
+    use: bool = False
+    scene: Literal["agree_view", "respond_share", "thank", "care", "close"] | None = None
+    reason: str = Field(default="", max_length=500)
+
+
 class Advice(Record):
     situation_read: str
-    options: list[Option] = Field(min_length=3, max_length=3)
+    options: list[Option] = Field(max_length=3)
     avoid: list[str]
     confidence_note: str
+    general_fallback: GeneralFallback = Field(default_factory=GeneralFallback)
 
     @model_validator(mode="after")
     def options_valid(self):
+        if self.general_fallback.use:
+            if self.options:
+                raise ValueError("选择通用礼貌兜底时不得同时生成个性化回复")
+            if not self.general_fallback.scene or not self.general_fallback.reason.strip():
+                raise ValueError("通用礼貌兜底必须注明场景和证据不足原因")
+            return self
+        if len(self.options) != 3:
+            raise ValueError("个性化建议必须恰好输出三条")
+        if not any(option.evidence for option in self.options):
+            raise ValueError("个性化建议必须包含适用 Evidence；完全无适用证据时应使用通用礼貌兜底")
         if {x.strategy for x in self.options} != {"safe", "warm", "honest"}:
             raise ValueError("三种策略必须各出现一次")
         if len({x.text.strip() for x in self.options}) != 3:

@@ -79,6 +79,27 @@ class AdviceInput(BaseModel):
     recent_text: str = Field(default="", max_length=20000)
     recent_n: int | None = Field(default=None, ge=20, le=200)
     regenerate_strategy: str | None = Field(default=None, pattern="^(safe|warm|honest)$")
+    clarification_answers: list[str] = Field(default_factory=list, max_length=2)
+
+
+class PoliteEntryCreate(BaseModel):
+    scene: str = Field(pattern="^(agree_view|respond_share|thank|care|close)$")
+    text: str = Field(min_length=1, max_length=500)
+    reminder: str = Field(min_length=1, max_length=500)
+    enabled: bool = True
+
+
+class PoliteEntryUpdate(BaseModel):
+    scene: str | None = Field(default=None, pattern="^(agree_view|respond_share|thank|care|close)$")
+    text: str | None = Field(default=None, min_length=1, max_length=500)
+    reminder: str | None = Field(default=None, min_length=1, max_length=500)
+    enabled: bool | None = None
+
+
+class PoliteSuggestionInput(BaseModel):
+    text: str = Field(default="", max_length=8000)
+    scene: str | None = Field(default=None, pattern="^(agree_view|respond_share|thank|care|close)$")
+    limit: int = Field(default=3, ge=1, le=20)
 
 
 def upload_paths(state, upload_ids):
@@ -120,6 +141,35 @@ async def health(request: Request):
     return ok({"status": "ok", "version": "0.1.0", "llm": {"configured": bool(s.config.get()["llm"]["base_url"]), "probed": False},
                "qce": {"probed": False}, "vectors": {"sqlite_vec": s.db.vector_available, "provider": s.config.get()["embedding"]["provider"]},
                "local_only": True})
+
+
+@router.get("/polite-library")
+async def polite_library_list(request: Request, scene: str | None = None, enabled: bool | None = None):
+    return ok(services(request).polite_library.list_entries(scene=scene, enabled=enabled))
+
+
+@router.post("/polite-library")
+async def polite_library_create(request: Request, payload: PoliteEntryCreate):
+    return ok(services(request).polite_library.create_entry(payload.model_dump()))
+
+
+@router.patch("/polite-library/{entry_id}")
+async def polite_library_update(request: Request, entry_id: int, payload: PoliteEntryUpdate):
+    values = payload.model_dump(exclude_none=True)
+    if not values:
+        raise AppError("INVALID_POLITE_ENTRY", "请至少提供一个需要修改的字段。")
+    return ok(services(request).polite_library.update_entry(entry_id, values))
+
+
+@router.delete("/polite-library/{entry_id}")
+async def polite_library_delete(request: Request, entry_id: int):
+    services(request).polite_library.delete_entry(entry_id)
+    return ok()
+
+
+@router.post("/polite-suggestions")
+async def polite_suggestions(request: Request, payload: PoliteSuggestionInput):
+    return ok(services(request).polite_library.suggest(payload.text, payload.scene, payload.limit))
 
 
 @router.get("/settings")
