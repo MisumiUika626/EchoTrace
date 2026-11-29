@@ -167,6 +167,23 @@ class Advice(Record):
         return self
 
 
+class AdviceFactIssue(Record):
+    strategy: Literal["safe", "warm", "honest"]
+    claim: str = Field(min_length=1, max_length=500)
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class AdviceFactCheck(Record):
+    passed: bool
+    unsupported: list[AdviceFactIssue]
+
+    @model_validator(mode="after")
+    def consistent(self):
+        if self.passed == bool(self.unsupported):
+            raise ValueError("passed 与 unsupported 不一致")
+        return self
+
+
 class Chat(Record):
     text: str
     evidence: list[EvidenceId]
@@ -176,7 +193,8 @@ class Chat(Record):
 SCHEMAS = {"distill_chunk": Chunk, "full_map": FullMap, "full_reduce": FullReduce,
            "distill_persona": Persona, "distill_radar": Radar,
            "extract_quotes": Quotes, "distill_skill": Skill, "self_style": SelfStyle,
-           "advise_top3": Advice, "chat_roleplay": Chat}
+           "advise_top3": Advice, "advise_fact_check": AdviceFactCheck,
+           "chat_roleplay": Chat}
 
 
 class ResearchClaim(Claim):

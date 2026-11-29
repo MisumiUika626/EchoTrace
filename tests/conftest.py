@@ -91,6 +91,8 @@ class FakeModel:
             output["catchphrases"] = []
         elif stage == "Advice":
             output = {"situation_read": "从虚构文本观察到邀请。", "options": [{"strategy": strategy, "text": text, "why": "依据过往虚构约定", "evidence": ids[:1], "predicted_reaction": "可能继续交流", "risk": {"level": "low", "detail": "无法确定真人反应"}, "follow_up": "等对方确认"} for strategy, text in zip(("safe", "warm", "honest"), ("你方便的时候再说呀", "周末一起去看展吗", "我今天想先休息一下"))], "avoid": ["不代对方做承诺"], "confidence_note": "仅用于虚构流程测试"}
+        elif stage == "AdviceFactCheck":
+            output = {"passed": True, "unsupported": []}
         elif stage == "Chat":
             output = {"text": "好呀，周末再一起看看", "evidence": ids[:1], "inferred": True}
         else:

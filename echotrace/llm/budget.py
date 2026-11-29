@@ -13,7 +13,8 @@ OUTPUT_TARGETS = {
     "distill_radar": 4096, "self_style": 4096, "distill_skill": 8192,
     "nuwa_research": 8192, "nuwa_synthesize": 12288, "nuwa_test_plan": 4096,
     "nuwa_respond": 4096, "nuwa_evaluate": 4096, "nuwa_refine": 4096,
-    "nuwa_integrate": 2048, "advise_top3": 4096, "chat_roleplay": 2048,
+    "nuwa_integrate": 2048, "advise_top3": 4096,
+    "advise_fact_check": 2048, "chat_roleplay": 2048,
 }
 
 

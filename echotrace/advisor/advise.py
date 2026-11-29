@@ -85,6 +85,28 @@ class Advisor:
             allowed.update(m["id"] for m in item["context"])
         return context, allowed
 
+    def fact_sources(self, cid, output, context):
+        """Resolve cited messages from this person before an independent fact review."""
+        cited = list(dict.fromkeys(evidence_id for option in output["options"]
+                                   for evidence_id in option["evidence"]))
+        if context.get("summary_only"):
+            available = {item["id"]: item for item in
+                         context["recent_messages"] + context["earlier_summary"]}
+            if any(evidence_id not in available for evidence_id in cited):
+                raise AppError("ADVICE_EVIDENCE_MISSING", "回复引用的原始消息无法回查，建议未发布。")
+            return [available[evidence_id] for evidence_id in cited]
+        sources = []
+        for evidence_id in cited:
+            column = "m.id" if isinstance(evidence_id, int) else "m.evidence_id"
+            rows = self.db.rows(
+                "SELECT m.id,m.evidence_id,m.sender,m.text,m.ts FROM messages m "
+                "JOIN sessions s ON s.id=m.session_id "
+                f"WHERE s.contact_id=? AND {column}=? LIMIT 1", (cid, evidence_id))
+            if not rows:
+                raise AppError("ADVICE_EVIDENCE_MISSING", "回复引用的原始消息无法回查，建议未发布。")
+            sources.append(rows[0])
+        return sources
+
     async def advise(self, cid, payload):
         context, allowed = self.context(cid, payload)
         if payload.get("regenerate_strategy"):
@@ -93,6 +115,18 @@ class Advisor:
         output = await self.llm.call("advise_top3", context, allowed, override={"temperature": .8})
         for option in output["options"]:
             guard("帮我" + option["text"])
+        review_context = {
+            "source_messages": self.fact_sources(cid, output, context),
+            "draft": context["draft"],
+            "pasted_conversation": context["pasted_conversation"],
+            "advice": output,
+        }
+        review = await self.llm.call("advise_fact_check", review_context, set(),
+                                     override={"temperature": 0})
+        if not review["passed"] or review["unsupported"]:
+            raise AppError("ADVICE_FACT_UNSUPPORTED",
+                           "回复中有无法从原话或本次输入核实的事实，建议未发布。请补充真实信息后重试。")
+        output["fact_review"] = {"passed": True, "method": "model_assisted"}
         output["context_used"] = {"messages": len(context["recent_messages"]) + len(context["earlier_summary"]),
                                   "quotes": len(context["rag"]), "skill": bool(context["skill"]), "radar": bool(context["radar"]),
                                   "estimated_tokens": estimate_tokens(context)}

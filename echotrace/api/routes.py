@@ -3,6 +3,7 @@ import difflib
 import io
 import json
 import os
+import shutil
 import uuid
 import webbrowser
 import zipfile
@@ -282,6 +283,48 @@ async def contact_detail(request: Request, cid: int):
     return ok({**contact, "stats": report, "distill_readiness": distill_readiness(report["total"]),
                "version": version["version"] if version else None,
                "needs_update": bool(version and (metadata.get("source_count", 0) != report["total"] or metadata.get("source_revision", 0) != contact["revision"])), "metadata": metadata})
+
+
+@router.delete("/contacts/{cid}")
+async def delete_contact(request: Request, cid: int):
+    s = services(request)
+    contact = person(s.db, cid)
+    directory = (s.db.root / "people" / contact["slug"]).resolve()
+    people_root = (s.db.root / "people").resolve()
+    if directory.parent != people_root:
+        raise AppError("INVALID_PERSON_PATH", "人物文件路径无效。")
+    with s.db.connect() as conn:
+        active = conn.execute(
+            "SELECT id FROM jobs WHERE status IN ('queued','running','paused') "
+            "AND (json_extract(payload,'$.contact_id')=? OR json_extract(result,'$.contact_id')=?) LIMIT 1",
+            (cid, cid),
+        ).fetchone()
+        if active:
+            raise AppError("CONTACT_BUSY", "该人物仍有进行中的任务，请先停止任务。", 409)
+        session_ids = [r[0] for r in conn.execute("SELECT id FROM sessions WHERE contact_id=?", (cid,))]
+        quote_ids = [r[0] for r in conn.execute("SELECT id FROM quotes WHERE contact_id=?", (cid,))]
+        for qid in quote_ids:
+            conn.execute("DELETE FROM quotes_fts WHERE rowid=?", (qid,))
+            if s.db.vector_available:
+                conn.execute("DELETE FROM quote_vectors WHERE id=?", (qid,))
+        conn.execute("DELETE FROM quotes WHERE contact_id=?", (cid,))
+        for table in ("personas", "metrics", "local_actions", "conversations", "backups"):
+            conn.execute(f"DELETE FROM {table} WHERE contact_id=?", (cid,))
+        job_ids = [r[0] for r in conn.execute(
+            "SELECT id FROM jobs WHERE json_extract(payload,'$.contact_id')=? "
+            "OR json_extract(result,'$.contact_id')=?", (cid, cid))]
+        for job_id in job_ids:
+            conn.execute("DELETE FROM token_usage WHERE job_id=?", (job_id,))
+            conn.execute("DELETE FROM jobs WHERE id=?", (job_id,))
+        for sid in session_ids:
+            conn.execute("DELETE FROM messages WHERE session_id=?", (sid,))
+            conn.execute("DELETE FROM import_sources WHERE session_id=?", (sid,))
+            conn.execute("DELETE FROM speaker_mappings WHERE session_id=?", (sid,))
+        conn.execute("DELETE FROM sessions WHERE contact_id=?", (cid,))
+        conn.execute("DELETE FROM contacts WHERE id=?", (cid,))
+    if directory.exists():
+        shutil.rmtree(directory)
+    return ok({"deleted": cid})
 
 
 @router.get("/contacts/{cid}/messages")

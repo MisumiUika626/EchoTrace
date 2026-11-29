@@ -203,6 +203,16 @@ class LLMClient:
         repair = read_json(recovery)
 
         def validate_document(document, withdrawn=None, *, require_correction=False):
+            if stage == "advise_top3" and isinstance(document, dict):
+                for option in document.get("options", []):
+                    if not isinstance(option, dict) or not isinstance(option.get("evidence"), list):
+                        continue
+                    option["evidence"] = [
+                        int(evidence_id) if (isinstance(evidence_id, str) and evidence_id.isascii()
+                                             and evidence_id.isdigit() and len(evidence_id) <= 20
+                                             and evidence_id not in allowed_ids and int(evidence_id) in allowed_ids)
+                        else evidence_id for evidence_id in option["evidence"]
+                    ]
             parsed = SCHEMAS[stage].model_validate(document).model_dump()
             corrections = normalizer(parsed) if normalizer else []
             if require_correction and not corrections:
