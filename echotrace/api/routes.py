@@ -3,7 +3,7 @@ import difflib
 import io
 import json
 import os
-import sqlite3
+import shutil
 import uuid
 import webbrowser
 import zipfile
@@ -13,9 +13,11 @@ from fastapi import APIRouter, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from echotrace.distill.dry_run import dry_run_distill
 from echotrace.distill.persona import active_dir, artifact, person, read_quotes
+from echotrace.distill.pipeline import assert_distill_start_allowed, distill_readiness
 from echotrace.distill.skill_writer import FILES, install_skill, quality_check
-from echotrace.ingest.cleaner import import_files, preview
+from echotrace.ingest.cleaner import preview
 from echotrace.ingest.qce_client import RELEASES
 from echotrace.llm.client import adapter_parameters
 from echotrace.llm.schemas import SCHEMAS
@@ -41,9 +43,11 @@ class ImportStart(BaseModel):
     uid: str = Field(default="", max_length=200)
     me: list[str] = Field(min_length=1)
     pattern: str | None = None
+    encoding: str | None = None
 
 
 class DistillStart(BaseModel):
+    mode: str = Field(default="full", pattern="^(full|sampled)$")
     consent: bool = False
     nuwa_review: bool = False
     send_raw: bool = True
@@ -52,6 +56,17 @@ class DistillStart(BaseModel):
     tier: str = Field(default="standard", pattern="^(quick|standard|deep)$")
     scope: dict = {}
     token_limit: int = Field(default=500000, ge=10000, le=100000000)
+
+
+class DistillDryRun(BaseModel):
+    mode: str = Field(default="full", pattern="^(full|sampled)$")
+    send_raw: bool = True
+    model: str | None = Field(default=None, min_length=1, max_length=200)
+    thinking: str | None = Field(default=None, pattern="^(low|medium|high|max)$")
+    context_window: int | None = Field(default=None, ge=16384, le=2097152)
+    context_window_confirmed: bool | None = None
+    max_tokens: int | None = Field(default=None, ge=256, le=393216)
+    scope: dict = {}
 
 
 class JobResume(BaseModel):
@@ -64,6 +79,27 @@ class AdviceInput(BaseModel):
     recent_text: str = Field(default="", max_length=20000)
     recent_n: int | None = Field(default=None, ge=20, le=200)
     regenerate_strategy: str | None = Field(default=None, pattern="^(safe|warm|honest)$")
+    clarification_answers: list[str] = Field(default_factory=list, max_length=2)
+
+
+class PoliteEntryCreate(BaseModel):
+    scene: str = Field(pattern="^(agree_view|respond_share|thank|care|close)$")
+    text: str = Field(min_length=1, max_length=500)
+    reminder: str = Field(min_length=1, max_length=500)
+    enabled: bool = True
+
+
+class PoliteEntryUpdate(BaseModel):
+    scene: str | None = Field(default=None, pattern="^(agree_view|respond_share|thank|care|close)$")
+    text: str | None = Field(default=None, min_length=1, max_length=500)
+    reminder: str | None = Field(default=None, min_length=1, max_length=500)
+    enabled: bool | None = None
+
+
+class PoliteSuggestionInput(BaseModel):
+    text: str = Field(default="", max_length=8000)
+    scene: str | None = Field(default=None, pattern="^(agree_view|respond_share|thank|care|close)$")
+    limit: int = Field(default=3, ge=1, le=20)
 
 
 def upload_paths(state, upload_ids):
@@ -105,6 +141,50 @@ async def health(request: Request):
     return ok({"status": "ok", "version": "0.1.0", "llm": {"configured": bool(s.config.get()["llm"]["base_url"]), "probed": False},
                "qce": {"probed": False}, "vectors": {"sqlite_vec": s.db.vector_available, "provider": s.config.get()["embedding"]["provider"]},
                "local_only": True})
+
+
+@router.get("/polite-library")
+async def polite_library_list(request: Request, scene: str | None = None, enabled: bool | None = None):
+    return ok(services(request).polite_library.list_entries(scene=scene, enabled=enabled))
+
+
+@router.post("/polite-library")
+async def polite_library_create(request: Request, payload: PoliteEntryCreate):
+    return ok(services(request).polite_library.create_entry(payload.model_dump()))
+
+
+@router.patch("/polite-library/{entry_id}")
+async def polite_library_update(request: Request, entry_id: int, payload: PoliteEntryUpdate):
+    values = payload.model_dump(exclude_none=True)
+    if not values:
+        raise AppError("INVALID_POLITE_ENTRY", "请至少提供一个需要修改的字段。")
+    return ok(services(request).polite_library.update_entry(entry_id, values))
+
+
+@router.delete("/polite-library/{entry_id}")
+async def polite_library_delete(request: Request, entry_id: int):
+    services(request).polite_library.delete_entry(entry_id)
+    return ok()
+
+
+@router.post("/polite-suggestions")
+async def polite_suggestions(request: Request, payload: PoliteSuggestionInput):
+    return ok(services(request).polite_library.suggest(payload.text, payload.scene, payload.limit))
+
+
+@router.post("/contacts/{cid}/router/decide")
+async def router_decide(request: Request, cid: int, payload: AdviceInput):
+    decision = await services(request).reply_router.decide(
+        cid, payload.model_dump(exclude_none=True))
+    return ok({key: value for key, value in decision.items() if key != "selected"})
+
+
+@router.get("/router/metrics")
+async def router_metrics(request: Request, limit: int = Query(default=100, ge=1, le=500)):
+    rows = services(request).db.rows("SELECT * FROM router_metrics ORDER BY id DESC LIMIT ?", (limit,))
+    for row in rows:
+        row["candidate_ids"] = json.loads(row["candidate_ids"])
+    return ok(rows)
 
 
 @router.get("/settings")
@@ -211,10 +291,12 @@ async def backup_delete(request: Request, bid: str):
 
 
 @router.post("/import/preview")
-async def import_preview(request: Request, files: list[UploadFile] = File(...), pattern: str | None = Form(None)):
+async def import_preview(request: Request, files: list[UploadFile] = File(...), pattern: str | None = Form(None),
+                         encoding: str | None = Form(None)):
     s = services(request)
     ids, paths = await save_uploads(s, files)
-    result = await asyncio.to_thread(preview, paths, pattern)
+    result = await asyncio.to_thread(preview, paths, pattern, encoding,
+                                     s.config.get()["cleaning"]["filter_system"])
     return ok({**result, "upload_ids": ids})
 
 
@@ -227,7 +309,9 @@ async def import_paste(request: Request, payload: dict):
     upload_id = uuid.uuid4().hex
     path = s.db.root / "exports" / "uploads" / (upload_id + ".txt")
     atomic_write(path, text)
-    return ok({**await asyncio.to_thread(preview, [path], payload.get("pattern")), "upload_ids": [upload_id]})
+    return ok({**await asyncio.to_thread(preview, [path], payload.get("pattern"), payload.get("encoding"),
+                                          s.config.get()["cleaning"]["filter_system"]),
+               "upload_ids": [upload_id]})
 
 
 @router.post("/import/start")
@@ -238,10 +322,13 @@ async def import_start(request: Request, payload: ImportStart):
 
 
 @router.post("/import/file")
-async def import_file(request: Request, files: list[UploadFile] = File(...), name: str = Form(...), me: str = Form(...), uid: str = Form("")):
+async def import_file(request: Request, files: list[UploadFile] = File(...), name: str = Form(...), me: str = Form(...),
+                      uid: str = Form(""), encoding: str | None = Form(None)):
     s = services(request)
-    ids, paths = await save_uploads(s, files)
-    return ok(s.jobs.create("import", {"paths": paths, "name": name, "uid": uid, "me": [x.strip() for x in me.split(",") if x.strip()]}))
+    _ids, paths = await save_uploads(s, files)
+    return ok(s.jobs.create("import", {"paths": paths, "name": name, "uid": uid,
+                                       "me": [x.strip() for x in me.split(",") if x.strip()],
+                                       "encoding": encoding}))
 
 
 @router.get("/contacts")
@@ -258,8 +345,51 @@ async def contact_detail(request: Request, cid: int):
         report = await asyncio.to_thread(calculate, s.db, cid)
     version = s.db.one("SELECT * FROM personas WHERE contact_id=? AND active=1", (cid,))
     metadata = read_json(Path(version["dir"]) / "metadata.json", {}) if version else {}
-    return ok({**contact, "stats": report, "version": version["version"] if version else None,
+    return ok({**contact, "stats": report, "distill_readiness": distill_readiness(report["total"]),
+               "version": version["version"] if version else None,
                "needs_update": bool(version and (metadata.get("source_count", 0) != report["total"] or metadata.get("source_revision", 0) != contact["revision"])), "metadata": metadata})
+
+
+@router.delete("/contacts/{cid}")
+async def delete_contact(request: Request, cid: int):
+    s = services(request)
+    contact = person(s.db, cid)
+    directory = (s.db.root / "people" / contact["slug"]).resolve()
+    people_root = (s.db.root / "people").resolve()
+    if directory.parent != people_root:
+        raise AppError("INVALID_PERSON_PATH", "人物文件路径无效。")
+    with s.db.connect() as conn:
+        active = conn.execute(
+            "SELECT id FROM jobs WHERE status IN ('queued','running','paused') "
+            "AND (json_extract(payload,'$.contact_id')=? OR json_extract(result,'$.contact_id')=?) LIMIT 1",
+            (cid, cid),
+        ).fetchone()
+        if active:
+            raise AppError("CONTACT_BUSY", "该人物仍有进行中的任务，请先停止任务。", 409)
+        session_ids = [r[0] for r in conn.execute("SELECT id FROM sessions WHERE contact_id=?", (cid,))]
+        quote_ids = [r[0] for r in conn.execute("SELECT id FROM quotes WHERE contact_id=?", (cid,))]
+        for qid in quote_ids:
+            conn.execute("DELETE FROM quotes_fts WHERE rowid=?", (qid,))
+            if s.db.vector_available:
+                conn.execute("DELETE FROM quote_vectors WHERE id=?", (qid,))
+        conn.execute("DELETE FROM quotes WHERE contact_id=?", (cid,))
+        for table in ("personas", "metrics", "local_actions", "conversations", "backups"):
+            conn.execute(f"DELETE FROM {table} WHERE contact_id=?", (cid,))
+        job_ids = [r[0] for r in conn.execute(
+            "SELECT id FROM jobs WHERE json_extract(payload,'$.contact_id')=? "
+            "OR json_extract(result,'$.contact_id')=?", (cid, cid))]
+        for job_id in job_ids:
+            conn.execute("DELETE FROM token_usage WHERE job_id=?", (job_id,))
+            conn.execute("DELETE FROM jobs WHERE id=?", (job_id,))
+        for sid in session_ids:
+            conn.execute("DELETE FROM messages WHERE session_id=?", (sid,))
+            conn.execute("DELETE FROM import_sources WHERE session_id=?", (sid,))
+            conn.execute("DELETE FROM speaker_mappings WHERE session_id=?", (sid,))
+        conn.execute("DELETE FROM sessions WHERE contact_id=?", (cid,))
+        conn.execute("DELETE FROM contacts WHERE id=?", (cid,))
+    if directory.exists():
+        shutil.rmtree(directory)
+    return ok({"deleted": cid})
 
 
 @router.get("/contacts/{cid}/messages")
@@ -275,19 +405,27 @@ async def messages(request: Request, cid: int, before_ts: int | None = None, bef
     if sender:
         conditions.append("m.sender=?")
         args.append(sender)
-    rows = s.db.rows("SELECT m.id,m.msg_id,m.ts,m.sender,m.sender_raw,m.kind,m.text,m.reply_to,m.flags FROM messages m JOIN sessions s ON s.id=m.session_id WHERE " + " AND ".join(conditions) + " ORDER BY m.ts DESC,m.id DESC LIMIT ?", (*args, limit))
+    rows = s.db.rows("SELECT m.id,m.msg_id,m.sequence,m.evidence_id,m.source_index,m.ts,m.sender,m.sender_raw,m.kind,m.text,m.reply_to,m.flags FROM messages m JOIN sessions s ON s.id=m.session_id WHERE " + " AND ".join(conditions) + " ORDER BY m.ts DESC,m.id DESC LIMIT ?", (*args, limit))
     for row in rows:
         row["flags"] = json.loads(row["flags"])
     return ok({"messages": rows[::-1], "next": {"before_ts": rows[-1]["ts"], "before_id": rows[-1]["id"]} if len(rows) == limit else None})
 
 
 @router.get("/contacts/{cid}/messages/{mid}")
-async def message_context(request: Request, cid: int, mid: int):
+async def message_context(request: Request, cid: int, mid: str):
     s = services(request)
     context = window(s.db, cid, mid)
-    row = s.db.one("SELECT * FROM messages WHERE id=?", (mid,))
+    row = s.db.one(
+        "SELECT m.* FROM messages m JOIN sessions s ON s.id=m.session_id "
+        "WHERE s.contact_id=? AND (m.evidence_id=? OR m.id=?)",
+        (cid, mid, mid),
+    )
+    if not row:
+        raise AppError("INVALID_EVIDENCE", "消息不属于此人物。")
     row["raw"] = json.loads(row["raw"])
     row["flags"] = json.loads(row["flags"])
+    row["database_id"] = row["id"]
+    row["id"] = row["evidence_id"]
     return ok({"message": row, "context": context})
 
 
@@ -327,16 +465,32 @@ async def estimate(request: Request, cid: int, tier: str = "standard"):
     return ok(services(request).pipeline.estimate(cid, tier))
 
 
+@router.post("/contacts/{cid}/distill/dry-run")
+async def distill_dry_run(request: Request, cid: int, payload: DistillDryRun):
+    s = services(request)
+    contact = person(s.db, cid)
+    settings = s.config.get_offline()["llm"]
+    settings.update({key: value for key, value in payload.model_dump(exclude_none=True).items()
+                     if key in ("model", "thinking", "context_window", "context_window_confirmed", "max_tokens")})
+    settings["summary_only"] = not payload.send_raw
+    settings["scope"] = payload.scope
+    settings["target_name"] = contact["display_name"] if payload.send_raw else "B"
+    result = dry_run_distill(s.db, s.config, s.llm, cid, settings)
+    result["distill_mode"] = payload.mode
+    return ok(result)
+
+
 @router.post("/contacts/{cid}/distill")
 async def distill(request: Request, cid: int, payload: DistillStart):
     s = services(request)
     person(s.db, cid)
     count = s.db.one("SELECT msg_count FROM sessions WHERE contact_id=?", (cid,))
-    if not count or count["msg_count"] < 200:
+    if not distill_readiness(count["msg_count"] if count else 0)["can_start_full"]:
         raise AppError("NOT_ENOUGH_DATA", "消息少于200条，请先补充记录。")
     if not payload.consent:
         raise AppError("CONSENT_REQUIRED", "开始前需明确同意本次向所选模型发送上下文。")
     data = payload.model_dump(exclude_none=True)
+    assert_distill_start_allowed(s.db, s.config, cid, data)
     s.llm.settings(data)
     return ok(s.jobs.create("distill", {**data, "contact_id": cid}))
 
@@ -425,11 +579,18 @@ async def quotes(request: Request, cid: int, q: str = "", topic: str | None = No
 async def quote_add(request: Request, cid: int, payload: dict):
     s = services(request)
     mid = int(payload["message_id"])
+    source = s.db.one(
+        "SELECT m.evidence_id FROM messages m JOIN sessions s ON s.id=m.session_id "
+        "WHERE s.contact_id=? AND m.id=?", (cid, mid),
+    )
+    if not source:
+        raise AppError("INVALID_EVIDENCE", "消息不属于此人物。")
     context = window(s.db, cid, mid)
-    message = next(m for m in context if m["id"] == mid)
-    qid = stable_id(f"pick:{cid}:{mid}")
+    evidence_id = source["evidence_id"]
+    message = next(m for m in context if m["id"] == evidence_id)
+    qid = stable_id(f"pick:{cid}:{evidence_id}")
     q = {"id": qid, "contact_id": cid, "people_id": cid, "text": message["text"], "start_msg": context[0]["id"], "end_msg": context[-1]["id"],
-         "evidence": [mid], "score": 10, "dims": {"reuse": 10, "emotion": 10, "relation": 10, "info": 10}, "source": "user_pick",
+         "evidence": [evidence_id], "score": 10, "dims": {"reuse": 10, "emotion": 10, "relation": 10, "info": 10}, "source": "user_pick",
          "ts": message["ts"], "speaker": message["sender"], "topic": payload.get("topic", "手动收藏"), "sensitive": False}
     existing = s.db.rows("SELECT * FROM quotes WHERE contact_id=?", (cid,))
     for row in existing:
@@ -463,7 +624,9 @@ async def quotes_export(request: Request, cid: int, format: str = "jsonl"):
 
 @router.post("/contacts/{cid}/advisor")
 async def advise(request: Request, cid: int, payload: AdviceInput):
-    return ok(await services(request).advisor.advise(cid, payload.model_dump(exclude_none=True)))
+    state = services(request)
+    return ok(await state.reply_router.route_or_fallback(
+        cid, payload.model_dump(exclude_none=True), state.advisor.advise))
 
 
 @router.post("/contacts/{cid}/chat")
@@ -513,7 +676,18 @@ async def action_list(request: Request, cid: int):
 
 @router.get("/contacts/{cid}/versions")
 async def versions(request: Request, cid: int):
-    return ok(services(request).db.rows("SELECT * FROM personas WHERE contact_id=? ORDER BY version DESC", (cid,)))
+    rows = services(request).db.rows("SELECT * FROM personas WHERE contact_id=? ORDER BY version DESC", (cid,))
+    for row in rows:
+        metadata = read_json(Path(row["dir"]) / "metadata.json", {})
+        parameters = read_json(Path(row["dir"]) / "parameters.json", {})
+        mode = metadata.get("distill_mode") or "sampled"
+        row.update(distill_mode=mode,
+                   coverage_mode=metadata.get("coverage_mode", mode),
+                   plan_mode=read_json(Path(row["dir"]) / "manifest.json", {}).get("plan_mode"),
+                   tier=parameters.get("tier", "legacy"),
+                   complete=metadata.get("complete") is True,
+                   complete_eligible=metadata.get("complete_eligible") is True)
+    return ok(rows)
 
 
 @router.get("/contacts/{cid}/versions/diff")
@@ -580,7 +754,12 @@ async def job_import(request: Request, job_id: str):
     if path.suffix.lower() == ".zip":
         raise AppError("IMPORT_PARSE_FAILED", "请先手动解压 ZIP，再导入其中的 JSONL 文件。")
     payload = job["payload"]
-    return ok(s.jobs.create("import", {"paths": [str(path)], "name": payload["name"], "uid": payload.get("uin") or payload.get("peer_uid", ""), "me": payload["me"]}))
+    result = job["result"] or {}
+    source_meta = {"kind": "qce", "task_id": payload.get("qce_task_id"), "partial": bool(result.get("partial")),
+                   "server_completeness_proven": False}
+    return ok(s.jobs.create("import", {"paths": [str(path)], "name": payload["name"],
+                                       "uid": payload.get("uin") or payload.get("peer_uid", ""),
+                                       "me": payload["me"], "source_meta": source_meta}))
 
 
 @router.post("/jobs/{job_id}/cancel")

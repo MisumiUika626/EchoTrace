@@ -6,6 +6,22 @@
 
 ## 安装与启动
 
+### Docker Compose（单机）
+
+安装 Docker Desktop（或 Docker Engine 与 Compose）后，在项目根目录运行。Linux 上先用 `mkdir -p data` 创建数据目录；默认以 UID/GID 1000 运行，若本机账户不同，可在启动前设置 `ECHOTRACE_UID` 和 `ECHOTRACE_GID`。
+
+```bash
+docker compose up -d --build
+```
+
+浏览器打开 <http://127.0.0.1:8765>；查看状态用 `docker compose ps`，查看日志用 `docker compose logs -f echotrace`，停止用 `docker compose down`。再次启动可用 `docker compose up -d`。Compose 只向宿主机回环地址开放端口，前端和 API 由同一个容器提供。首次构建需要网络下载镜像及依赖。
+
+容器内数据目录是 `/app/data`，映射到项目的 `./data`；重建或停止容器不会删除聊天、设置与人物 Skill。备份前先执行 `docker compose down`，再复制整个 `data/`，其中含明文聊天和密钥。Docker 版 CLI 可运行 `docker compose exec echotrace echotrace --help`；导入宿主机文件时，先把文件放进 `data/`，再以 `/app/data/文件名` 作为容器内路径。
+
+QCE 仍需用户在宿主机自行安装、登录和启动。容器内的 `127.0.0.1` 指向容器自身；如需连接宿主机 QCE，在设置中改为 `http://host.docker.internal:40653`。若 QCE 仅监听宿主机回环地址而 Docker 无法转发到该地址，需要在 QCE 侧配置宿主机网关可达的监听地址；请勿将 QCE 暴露到公网。此 Docker 接入尚未经过真实 QCE 联测，本地文件导入不依赖 QCE。
+
+### Windows 本机运行（Python / Node）
+
 需要 Python 3.11+、Node.js 22+ 和 npm。以下在项目根目录用 PowerShell 执行；安装和构建依赖时需要网络：
 
 ```powershell
@@ -24,6 +40,42 @@ py -3 -m venv .venv
 
 默认数据目录是**启动时所在目录**下的 `data/`，请固定启动目录或始终指定 `--data-dir`。服务仅监听 `127.0.0.1`。API 文档：<http://127.0.0.1:8765/api/docs>。在启动终端按 Ctrl+C 停止。
 
+### Linux / WSL 本机运行（Python / Node）
+
+需要 Python 3.11+、Node.js 22+ 和 npm；首次安装依赖与构建需要网络。在项目根目录的 Bash 终端执行：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python scripts/build.py
+.venv/bin/echotrace
+```
+
+启动后在 Linux 浏览器打开 <http://127.0.0.1:8765>；WSL 中也可从 Windows 浏览器访问该地址。完成安装与构建后，日常在项目根目录运行 `.venv/bin/echotrace` 即可。无需账号，也无需先配置模型。按 Ctrl+C 停止服务。
+
+如需固定数据目录、修改端口或避免自动打开浏览器，可执行：
+
+```bash
+.venv/bin/echotrace serve --port 8766 --data-dir "$PWD/data" --no-browser
+```
+
+本机运行时数据目录默认位于**启动时所在目录**下的 `data/`；请固定启动目录或显式指定 `--data-dir`。WSL 与 Windows 本机运行如果使用不同数据目录，不会自动共享聊天和人物 Skill。Linux/WSL 本机运行不需要 Docker；若选择上面的 Docker Compose 方式，使用的是容器内独立的 Python 环境。
+
+### Linux 本地回复 Router / Ollama
+
+已有 Linux Ollama 与 `qwen3:0.6b`、`qwen3-embedding:0.6b` 时，在项目根目录运行 `bash scripts/start_ollama_linux.sh`，固定监听 `127.0.0.1:11435`。请将 Linux Ollama 安装目录加入 PATH；该脚本不安装或下载模型。EchoTrace Router 需另行配置该地址和两个模型名。
+
+启动与配置见 [Linux Ollama 说明](docs/verification/router-local-2026-12-02.md#linux--wsl-ollama-启动方式)。Router 现增加保守准入，只有明确支持的低风险日常互动才尝试本地候选；任务、疑问和不确定输入回退原 Advisor。修复后真实本机验收 15/15 通过，范围与限制见 [准入修复记录](docs/verification/router-admission-2026-12-02.md)；真实 DeepSeek 回退仍未执行。
+
+### Q1 本地意图分类（可选）
+
+在 **设置 → 模型服务 → 本地意图分类** 打开 **启用 Q1 小模型**，然后保存。开关默认关闭，保存后下一次回复建议生效。API 可通过 `PUT /api/settings` 写入 `{"router":{"q1_enabled":true}}`。
+
+源码版可在 EchoTrace 的 Python 环境安装 `python -m pip install -e '.[q1]'`。运行需要第一轮冻结的 Q1 adapter 和与其匹配的 Qwen3-0.6B 基座。基座路径以 Q1 归档的 `model-download.json` 为默认值。移动基座后，启动时用 `ECHOTRACE_Q1_BASE_DIR` 指向本地目录。独立安装时，用 `ECHOTRACE_Q1_PILOT_DIR` 指向本地的 `2026-12-03-lora-pilot` 归档目录，其中需包含原始 `adapter-seed11` 权重。模型在首次符合条件的请求中加载，并校验文件指纹。CPU 环境可在启动前设置 `OMP_NUM_THREADS=4` 和 `MKL_NUM_THREADS=4`。
+
+可在对话求助里粘贴一条对方原话，或在最新归档消息来自对方时填写草稿。原有隐私和风险检查先执行。Q1 判断可接话后，继续使用现有 Ollama 检索和选句；分类拒判、超时或模型不可用时，交给常规 Advisor。训练与评估入口见[小模型离线实验](experiments/small_models/README.md)。
+
+
 ## 先体验虚构样例
 
 仓库自带 5,000 条完全虚构的消息，包含图片占位、表情、约定、冲突与和解。
@@ -40,7 +92,9 @@ py -3 -m venv .venv
 .\.venv\Scripts\echotrace.exe
 ```
 
-导入支持 JSON / JSONL / TXT / HTML / XLSX，多文件、粘贴文本和自定义正则。大文件推荐逐行 JSONL；旧 `.xls` 请先转换为 `.xlsx`。HTML 兼容常见结构，并非任意网页都可解析。媒体保留原始字段和占位，不理解图片、语音内容，也不自动下载远程素材。
+导入支持 JSON / JSONL / TXT / HTML / XLSX，多文件、粘贴文本和自定义正则。QQ TXT 会优先识别 BOM；无 BOM 时严格尝试 UTF-8、GBK、UTF-16，并校验消息头。编码不明确时可在高级选项或 CLI `--encoding` 显式指定，不会用替换字符静默吞错。大文件推荐逐行 JSONL；旧 `.xls` 请先转换为 `.xlsx`。HTML 兼容常见结构，并非任意网页都可解析。媒体保留原始字段和占位，不理解图片、语音内容，也不自动下载远程素材。
+
+新导入按源文件出现顺序保存完整正文，并为每个会话生成连续 `sequence` 和 `m000001` 形式的稳定 Evidence ID；规范化消息指纹不包含导入时间。重复文件、平台消息 ID 和无平台 ID 的源位置分别用于幂等判断。旧数据库会按原有 `ts,id` 顺序一次性回填并标记 `legacy_order`，因此只能保证迁移后稳定，不能恢复旧版本已经丢失的原始顺序。
 
 ## 模型与隐私
 
@@ -61,7 +115,8 @@ py -3 -m venv .venv
 - **雷达与演化**：八维综合分固定为统计 60% + 模型 40%，显示置信度、差异说明。月度/近一年/90天/30天展示本地统计，近期范围截至该版本最后一条消息；大事记附证据，日期是证据发言日期。
 - **人物 Skill**：蒸馏模型加载女娲 Skill 原文，执行六维研究、三重筛选、独立测试与精炼，再生成人物自己的 `SKILL.md`。研究、证据和验证报告随 ZIP 下载，可主动安装到用户 `~/.agents/skills/` 或启动目录下 `.claude/skills/`。已有同名 Skill 不覆盖；重跑与本地重建均创建新版本，保留历史快照。
 - **重要话语**：逐字原话、主题、评分、前后各三条上下文，支持搜索、人工收藏、删除及导出。
-- **现实求助**：结合人物档案、RAG、最近对话和自己的表达风格，生成稳妥/升温/真实三种策略；附证据、风险和第二轮预案，可复制、采纳、收藏或重生成其中一条。
+- **现实求助**：结合人物档案、RAG、最近对话、有限检索到的本人旧消息和自己的表达风格，生成稳妥/升温/真实三种策略。互动判断和反应预测可以明确标为推断；没有合适历史消息时不强填 Evidence ID。缺少必要的本人信息时最多补问两轮；仍不足则显示带占位符的待编辑草稿，不能直接复制或采纳。无效引用会撤下并提示；事实复核有问题的策略最多重写并复核一次，仍不通过时隐藏该策略；全部不通过则不发布。复核会增加模型用量与等待时间，仍可能漏判或误拒，发送前请自行核对。
+- **通用礼貌建议**：在「对话求助」中可主动切换；尚无人物画像时会默认打开。它只读取独立的本地语料库，按输入或所选场景给出日常低风险候选，不读取联系人聊天、Skill、RAG 或密钥，也不调用模型和网络。内置条目可启停，自己的条目可新增、编辑、启停和删除；候选只能复制或放入草稿，不会自动发送，也不会写入联系人 Evidence 或检索索引。涉及争议事实、强烈负面情绪、金钱、医疗、法律、隐私、关系承诺或冲突站队时，不给简单附和，只提供澄清、关心或边界提示。
 - **模拟对话**：明确标注 AI 模拟，保存本地历史；不是与真人通信。
 - **版本**：保存不可变快照、对比、回滚。未变分片可复用缓存；分片、模型、模板或角色映射变化时重新计算。
 - **任务**：进度、token 用量、暂停、取消、提高预算后继续。重启后中断任务保留为暂停，由你手动恢复；不会自动继续模型外发。
@@ -77,6 +132,8 @@ py -3 -m venv .venv
 1. 导入并确认人物身份，在「设置」配置模型；点击「开始蒸馏」并确认本次外发。可勾选在三个女娲摘要检查点暂停，默认自动继续。
 2. 模型以**纯本地语料模式**研究身份与观点、对话反应、表达DNA、他者评价、决策行动和时间线。仅使用该版本选定的聊天样本，不搜索私人信息。
 3. 候选心智模型经过跨领域、生成力、排他性三重检验，证据不足降为启发式或舍弃。独立测试设计者出题，扮演请求只收到人物 Skill 与问题，评审请求再对照原文；最多修复两轮，然后双视角精炼并复验。
+
+Nuwa v6 将模型数、张力数、已知题数等丰富度指标单独报告，不靠固定数量判定完整性。已知立场答错、引用或角色错误仍会阻止正式 full Skill 发布；已知题的源消息在提炼阶段可回查，阶段 Evidence ID 对账记录在 Nuwa 报告中。旧版本的完成状态不会追溯改写。
 4. 在人物「Skill」页查看研究、筛选、实际问答、薄弱项与精炼结果。下载 ZIP 或安装后，用「用某某的视角」等触发词启用生成的人物 Skill。
 
 旧人物档案在「Skill」页点击**「模型重跑 Skill」**即可补齐流程；复用原有画像和采样输入，生成新版本。「本地重建为新版本」不调用模型，不能补做研究或验证；重建内容改变时会标记原验证失效。
@@ -87,7 +144,11 @@ py -3 -m venv .venv
 
 ## 大体量聊天的蒸馏与恢复
 
-设置页将「模型上下文窗口」与「单次输出上限」分开：前者填写服务商支持的输入与输出合计窗口，默认 131072；后者仍可设至 393216，但只是允许的最高值。程序按阶段申请较小输出额度，估算完整请求（包含女娲系统指令、schema、证据与修复材料），再加入 25% 和安全余量。估算不能替代服务商分词器，也不能让服务商突破自身上限。
+设置页将「模型上下文窗口」与「单次输出上限」分开。官方地址上的 `deepseek-flash`、`deepseek-v4-pro` 使用项目内有日期的官方容量元数据；第三方地址、别名或未知模型必须勾选「我已向当前服务商确认此容量」，EchoTrace 不会按相似名字猜测。程序计算完整序列化请求（系统指令、阶段 Prompt、schema、角色与消息元数据、输出/思考预留），再保留 `max(1024, 上下文容量的 1%)` 安全余量。当前没有匹配 tokenizer 时使用确定性的保守字符估算器，并明确显示 `approximate`；估算不能替代服务商实际分词或计费。
+
+开始付费调用前，可在蒸馏窗口点击「本机预演」，或运行 `echotrace distill --contact ID --dry-run`。预演在 API Key、Base URL 连通性和隐私同意检查之前完成，不读取密钥、不联网、不创建任务或 Skill，也不返回聊天正文；它与正式 `full` 执行共用同一 Whole/Chunked 边界，同时核算观察和语录两个请求阶段。
+
+`full` 是新任务默认：按 `sequence` 完整首次覆盖授权范围，每片尽量装满；相邻片只可重叠最多 3 条完整消息，且不超过内容容量的 5%，如果影响新内容就从最旧重叠开始缩减到 0。过长单消息只在模型输入视图切片，按偏移重组必须逐字等于数据库原文。`full` 必须授权发送原文，成本通常更高。`sampled` 保留 quick/standard/deep，用于低成本预览，界面和版本列表会标注“抽样预览”；旧任务没有 mode 时继续按 sampled 恢复。Phase 3 的输入覆盖完整不等于 canonical Skill 已 `complete`，正式 `distill_manifest.json`、新 Map-Reduce/Evidence 语义门槛和三风格 Reply 仍属后续阶段。
 
 抽取遇到截断、上下文超长或持续校验失败时，自动拆分消息片段，单条长消息保留原 ID 与字符偏移；最多递归六层。无法继续拆分的片段遇到截断时，输出额度由 4096 逐级翻倍，最多尝试八档；始终受用户输出上限、剩余上下文和任务总预算约束，不会每次直接申请 384K。拆分决定、扩容进度和成功子片均保存检查点，手动继续只补未完成部分。可定位的错误引用或原话只请求修正错误条目，保留已通过条目。汇总阶段截断会在上下文与用户输出上限内有限扩容；仍失败时保留检查点并显示本次申请额度、设置上限和上下文窗口，不发布残缺结果。思考 token 可能与正文共享输出额度，实际以服务商为准；截断复核文件保留额度及用量元数据。所有已返回的截断、修复请求均计入用量。
 
@@ -116,11 +177,14 @@ py -3 -m venv .venv
 `export` / `distill` 连接已启动的 EchoTrace 服务，并持续显示任务进度。它们的 `--port` 必须与服务一致，数据目录由服务决定。`--uid` 在导入时表示对方稳定标识，在导出时表示 QQ 号；导出也可使用 `--peer-uid`。
 
 ```powershell
-# 在另一个终端启动服务并配置好模型后，明确授权本次蒸馏
-.\.venv\Scripts\echotrace.exe distill --contact 1 --consent --tier standard --token-limit 500000
+# 不读取 API Key、不联网，只预演完整请求容量与分片
+.\.venv\Scripts\echotrace.exe distill --contact 1 --dry-run
 
-# 仅发送匿名统计摘要；模型和思考深度可按次覆盖
-.\.venv\Scripts\echotrace.exe distill --contact 1 --consent --summary --model your-model --thinking high
+# 在另一个终端启动服务并配置好模型后，默认 full 完整覆盖
+.\.venv\Scripts\echotrace.exe distill --contact 1 --consent --mode full --token-limit 500000
+
+# 抽样预览仍可选档位；摘要只允许用于 sampled
+.\.venv\Scripts\echotrace.exe distill --contact 1 --consent --mode sampled --tier quick --summary --model your-model --thinking high
 
 # 起止时间为 Unix 秒。需要本机 QCE 已就绪
 .\.venv\Scripts\echotrace.exe export --name "示例人物" --uid 123456 --me 654321 --start 1767225600 --end 1769904000 --format STREAMING_JSONL

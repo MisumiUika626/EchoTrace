@@ -11,6 +11,27 @@ class JobStopped(Exception):
     pass
 
 
+def failure_state(code):
+    """Expose bounded recovery metadata, never model output or chat content."""
+    if code in {"STALE_DISTILLATION", "RESUME_SOURCE_CHANGED", "INVALID_FULL_COVERAGE",
+                "CANONICAL_EVIDENCE_INVALID", "CANONICAL_SKILL_INCOMPLETE"}:
+        return {"code": code, "category": "trust_boundary", "recovery": "inspect_source"}
+    if code == "NUWA_QUALITY_INCOMPLETE":
+        return {"code": code, "category": "quality_insufficient", "recovery": "new_full_run"}
+    if code in {"NUWA_METHOD_CHANGED", "DERIVED_CHECKPOINT_STALE", "LLM_BAD_REQUEST",
+                "PLANNER_VERSION_CHANGED"}:
+        return {"code": code, "category": "configuration", "recovery": "new_full_run"}
+    if code in {"LLM_AUTH_FAILED", "LLM_NOT_CONFIGURED", "TOKEN_BUDGET_EXCEEDED",
+                "LLM_CONTEXT_TOO_LARGE", "REQUEST_OVERHEAD_TOO_LARGE", "LLM_OUTPUT_TRUNCATED",
+                "NUWA_SETTINGS_CHANGED", "RESUME_SETTINGS_CHANGED"}:
+        return {"code": code, "category": "configuration", "recovery": "fix_settings_then_resume"}
+    if code in {"LLM_UNREACHABLE", "LLM_RATE_LIMITED", "LLM_REQUEST_FAILED"}:
+        return {"code": code, "category": "infrastructure", "recovery": "retry_after_service_recovers"}
+    if code in {"LLM_OUTPUT_INVALID", "PHASE4_INCOMPLETE"}:
+        return {"code": code, "category": "model_output", "recovery": "review_then_resume"}
+    return {"code": code, "category": "other", "recovery": "review_then_resume"}
+
+
 class JobManager:
     def __init__(self, db):
         self.db, self.handlers, self.tasks = db, {}, {}
@@ -64,7 +85,11 @@ class JobManager:
                 self.db.execute("UPDATE jobs SET status='paused',stage='任务已暂停，可继续',updated_at=? WHERE id=?", (now(), job_id))
         except Exception as exc:
             error = exc.message if isinstance(exc, AppError) else f"任务执行失败（{type(exc).__name__}），已保留检查点。"
-            self.db.execute("UPDATE jobs SET status='failed',error=?,stage='等待修复后重试',updated_at=? WHERE id=?", (error, now(), job_id))
+            result = self.get(job_id)["result"] or {}
+            if isinstance(exc, AppError):
+                result["failure"] = failure_state(exc.code)
+            self.db.execute("UPDATE jobs SET status='failed',error=?,stage='等待修复后重试',result=?,updated_at=? WHERE id=?",
+                            (error, dumps(result), now(), job_id))
         finally:
             self.tasks.pop(job_id, None)
 
@@ -74,6 +99,9 @@ class JobManager:
             raise AppError("JOB_STOPPING", "任务正在保存并停止，请稍后点击继续。", 409)
         if job["status"] not in ("paused", "failed", "cancelled"):
             raise AppError("INVALID_JOB_STATE", "只有暂停、失败或取消的任务可以继续。")
+        recovery = ((job.get("result") or {}).get("failure") or {}).get("recovery")
+        if recovery in ("new_full_run", "inspect_source"):
+            raise AppError("NEW_FULL_RUN_REQUIRED", "当前失败不能通过继续同一任务解决。请先检查来源或材料，再新建 full 蒸馏任务。")
         if extra_budget:
             self.update_payload(job_id, token_limit=job["payload"].get("token_limit", 200000) + max(0, int(extra_budget)))
         pending = job["payload"].get("nuwa_pending")
@@ -84,6 +112,10 @@ class JobManager:
             self.db.execute("UPDATE jobs SET status='queued',error=NULL,stage='等待继续',updated_at=? WHERE id=?", (now(), job_id))
         except sqlite3.IntegrityError as exc:
             raise AppError("JOB_ALREADY_RUNNING", "此人物另有蒸馏任务正在执行。", 409) from exc
+        result = job.get("result") or {}
+        if "failure" in result:
+            result["last_failure"] = result.pop("failure")
+            self.db.execute("UPDATE jobs SET result=? WHERE id=?", (dumps(result), job_id))
         if job_id not in self.tasks:
             self.tasks[job_id] = asyncio.create_task(self.run(job_id))
         return self.get(job_id)

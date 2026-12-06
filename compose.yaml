@@ -1,0 +1,11 @@
+services:
+  echotrace:
+    build: .
+    user: "${ECHOTRACE_UID:-1000}:${ECHOTRACE_GID:-1000}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - ./data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -47,3 +47,22 @@ pytest-of-*/
 *.tsbuildinfo
 *.log
 jieba.cache
+
+# Local chat exports and persona material
+/E:*QQChatExporter*/
+/.claude/
+
+# Offline model artifacts and sealed test material
+/docs/verification/**/*.pt
+/docs/verification/**/*.safetensors
+/docs/verification/**/*.npy
+/docs/verification/**/*.npz
+/docs/verification/**/*.joblib
+/docs/verification/**/selection-vectors.json
+/docs/verification/short-corpus/2026-12-06-q1-round4/blind/
+/docs/verification/short-corpus/2026-12-06-q1-round4/blind-source.txt
+/docs/verification/**/*-vectors*.json
+/docs/verification/**/vectors.json
+/docs/verification/**/*vector-cache.json
+/docs/verification/**/embedding-cache.json
+/docs/verification/**/encoder-C/

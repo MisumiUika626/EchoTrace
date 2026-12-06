@@ -1,0 +1,7 @@
+# Optional independent classification experiment; not a production dependency.
+scikit-learn==1.7.2
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+cloudpickle==3.1.3

@@ -8,6 +8,7 @@ import hashlib
 
 from echotrace.jobs import JobStopped
 from echotrace.llm.client import estimate_tokens
+from echotrace.distill.source_text import authored_text
 from echotrace.llm.nuwa_skill import load_nuwa_skill
 from echotrace.distill.evidence import EvidenceIndex, DIMENSION_FILTERS
 from echotrace.distill.skill_writer import citation_ids
@@ -19,7 +20,44 @@ DIMENSIONS = [
     ("05-decisions.md", "决策、承诺与行动"), ("06-timeline.md", "时间线与观点变化"),
 ]
 STAGES = ("nuwa_research", "nuwa_synthesize", "nuwa_test_plan", "nuwa_respond", "nuwa_evaluate", "nuwa_refine", "nuwa_integrate")
-METHOD = "echotrace-nuwa-local-v1"
+METHOD = "echotrace-nuwa-local-v6"
+ADVISORY_CHECKS = frozenset({"model-coverage", "tension-coverage", "primary-coverage", "known-coverage", "voice-length"})
+
+
+def blocking_checks_passed(checks):
+    """Richness and sample length are reported; wrong known answers still block."""
+    return all(check["passed"] or check["id"] in ADVISORY_CHECKS for check in checks)
+
+
+def nuwa_status(passed, checks, format_passed, summary_only):
+    if passed:
+        return "passed"
+    if not summary_only and format_passed and any(not c["passed"] and c["id"] not in ADVISORY_CHECKS for c in checks):
+        return "needs_review"
+    return "degraded"
+
+
+def evidence_route(packet, research, synthesis, skill_markdown, plan):
+    """Account for known-test IDs across stages without returning chat text."""
+    source = {message["id"] for message in packet.get("evidence_messages", [])}
+    known = {evidence for question in plan.get("known", [])
+             for evidence in question["expected"].get("evidence", [])}
+    research_ids = ids_in(research)
+    synthesis_ids = ids_in(synthesis)
+    skill_ids = citation_ids(skill_markdown)
+    dropped = {}
+    for evidence in sorted(known):
+        if evidence not in source:
+            dropped[evidence] = "source"
+        elif evidence not in research_ids:
+            dropped[evidence] = "research"
+        elif evidence not in synthesis_ids:
+            dropped[evidence] = "synthesis"
+        elif evidence not in skill_ids:
+            dropped[evidence] = "skill"
+    return {"known_source_ids": sorted(known), "authorized_ids": sorted(source),
+            "research_ids": sorted(research_ids), "synthesis_ids": sorted(synthesis_ids),
+            "skill_ids": sorted(skill_ids), "dropped_at": dropped}
 
 
 def ids_in(value):
@@ -28,6 +66,13 @@ def ids_in(value):
     if isinstance(value, list):
         return set().union(*(ids_in(v) for v in value))
     return set()
+
+
+def request_evidence_ids(name, context):
+    allowed = ids_in(context) | {message["id"] for message in context.get("evidence_messages", [])}
+    if name == "nuwa_synthesize":
+        allowed.update(message["id"] for message in context.get("known_source_messages", []))
+    return allowed
 
 
 def limited(items, budget):
@@ -40,6 +85,81 @@ def limited(items, budget):
     return result
 
 
+def synthesis_feedback(tested, format_result, plan=None):
+    failed = [x for x in tested["checks"] if not x["passed"]]
+    failed.sort(key=lambda x: x.get("id") != "model-coverage")
+    known = {q["id"]: q for q in (plan or {}).get("known", [])}
+    details = []
+    for check in failed:
+        detail = check["reason"]
+        if check["id"] in known:
+            evidence = known[check["id"]]["expected"].get("evidence", [])
+            detail += f'；{check["id"]} 核对已明确表态的 Evidence ID：{", ".join(evidence)}'
+        details.append(detail)
+    return (details +
+            [x["name"] for x in format_result["checks"] if not x["passed"]] +
+            tested["improvements"])
+
+
+def synthesis_context(packet, research, feedback, plan=None):
+    """Build the framework input without repeating raw evidence already distilled.
+
+    Research claims retain their stable Evidence IDs. The synthesis role does
+    not need the same messages and observations again; later independent
+    evaluation still receives the full immutable packet.
+    """
+    def text(value, maximum=64):
+        value = str(value).strip()
+        return value if len(value) <= maximum else value[:maximum - 1] + "…"
+
+    def claim(item):
+        result = dict(item)
+        for key in ("value", "note"):
+            if key in result:
+                result[key] = text(result[key])
+        result["evidence"] = list(dict.fromkeys(result.get("evidence", [])))[:4]
+        return result
+
+    compact_research = []
+    for dimension in research:
+        compact_research.append({
+            "dimension": dimension.get("dimension", ""),
+            "findings": [],
+            "contradictions": [claim(item) for item in dimension.get("contradictions", [])[:1]],
+            "gaps": [text(item) for item in dimension.get("gaps", [])[:2]],
+        })
+    # Keep the six dimensions represented before spending the remaining input
+    # allowance. A fixed first-three slice hid later findings even when they fit.
+    maximum = max((len(dimension.get("findings", [])) for dimension in research), default=0)
+    for index in range(maximum):
+        for source, selected in zip(research, compact_research):
+            findings = source.get("findings", [])
+            if index >= len(findings):
+                continue
+            selected["findings"].append(claim(findings[index]))
+            if estimate_tokens(compact_research) > 11_000:
+                selected["findings"].pop()
+    bounded_feedback, feedback_tokens = [], 0
+    for item in feedback:
+        entry = text(item, 120)
+        cost = estimate_tokens(entry)
+        if len(bounded_feedback) >= 8 or feedback_tokens + cost > 600:
+            break
+        bounded_feedback.append(entry)
+        feedback_tokens += cost
+    known_ids = {evidence for question in (plan or {}).get("known", [])
+                 for evidence in question["expected"].get("evidence", [])}
+    known_sources = [message for message in packet.get("evidence_messages", [])
+                     if message["id"] in known_ids]
+    return {
+        "research": compact_research,
+        "known_source_messages": known_sources,
+        "expression_statistics": packet["expression_statistics"],
+        "summary_only": packet["summary_only"],
+        "feedback": bounded_feedback,
+    }
+
+
 def corpus_packet(target, observations, summary_only):
     """Read only this version's scoped/sample input, never unrelated DB rows."""
     manifest = read_json(target / "manifest.json")
@@ -47,7 +167,7 @@ def corpus_packet(target, observations, summary_only):
     for filename in manifest["chunks"]:
         for message in read_json(target / "inputs" / filename):
             lookup[message["id"]] = message
-    ordered = sorted(lookup.values(), key=lambda m: (m["ts"], m["id"]))
+    ordered = sorted(lookup.values(), key=lambda m: (m.get("sequence", 0), m["id"]))
     # Round-robin over time avoids spending the evidence allowance on one period.
     stride = max(1, len(observations) // 70)
     obs = limited(observations[::stride], 5000)
@@ -57,7 +177,7 @@ def corpus_packet(target, observations, summary_only):
         if message["id"] in source_ids:
             relevant.update(m["id"] for m in ordered[max(0, index-1):index+2])
     selected = [m for m in ordered if m["id"] in source_ids] + [m for m in ordered if m["id"] in relevant - source_ids]
-    messages = sorted(limited(selected, 6500), key=lambda m: (m["ts"], m["id"]))
+    messages = sorted(limited(selected, 6500), key=lambda m: (m.get("sequence", 0), m["id"]))
     allowed = {m["id"] for m in messages}
     obs = [x for x in obs if ids_in(x) <= allowed]
     if summary_only:
@@ -100,6 +220,34 @@ def select_framework(synthesis, summary_only=False):
             unique.append(item)
     return {"models": models, "heuristics": [] if summary_only else unique[:10],
             **{k: synthesis[k] for k in ("expression", "values", "tensions", "lineage", "unknowns")}, "selection": decisions}
+
+
+def select_research_anchors(research, maximum=6):
+    """Keep one independently selected, evidence-backed fact per dimension.
+
+    This selection never reads the blind test plan or its expected answers.
+    It prevents synthesis compression from dropping every concrete fact from a
+    research dimension while keeping the main Skill bounded.
+    """
+    priority = {"direct": 0, "reported": 1, "inference": 2}
+    anchors = []
+    for dimension in research:
+        findings = [item for item in dimension.get("findings", []) if item.get("evidence")]
+        if not findings:
+            continue
+        selected = min(
+            enumerate(findings),
+            key=lambda pair: (
+                priority.get(pair[1].get("source_kind"), 3),
+                -float(pair[1].get("confidence", 0)),
+                -len(set(pair[1].get("evidence", []))),
+                pair[0],
+            ),
+        )[1]
+        anchors.append({"dimension": dimension["dimension"], **selected})
+        if len(anchors) >= maximum:
+            break
+    return anchors
 
 
 def method_sources():
@@ -145,13 +293,24 @@ def normalize_research_sources(output, messages):
 
 def validate_research_sources(output, messages, filename):
     lookup = {m["id"]: m for m in messages}
-    for item in output["findings"] + output["contradictions"]:
-        if not set(item["evidence"]) <= lookup.keys():
-            raise ValueError("研究证据必须来自本维度提供的原始消息")
-        if item["source_kind"] == "direct" and any(lookup[mid]["sender"] not in ("them", "B") for mid in item["evidence"]):
-            raise ValueError("一手观点只能引用目标本人发言；他人评价须标 reported")
-        if filename == "04-external-views.md" and item["source_kind"] == "direct":
-            raise ValueError("聊天里的他者评价不能冒充独立第三方来源；明确推断应标 inference，聊天转述应标 reported 并注明限制")
+    for field in ("findings", "contradictions"):
+        for index, item in enumerate(output[field]):
+            path = f"{field}[{index}]"
+            if not set(item["evidence"]) <= lookup.keys():
+                raise ValueError(f"{path}.evidence：研究证据必须来自本维度提供的原始消息")
+            if item["source_kind"] == "direct" and not any(lookup[mid]["sender"] in ("them", "B") for mid in item["evidence"]):
+                raise ValueError(f"{path}.source_kind：一手观点必须包含目标本人发言；仅有他人评价须标 reported")
+            if filename == "04-external-views.md" and item["source_kind"] == "direct":
+                value = item.get("value", "")
+                if (item.get("inferred") is not False or not value or not item["evidence"] or
+                        not any(value == authored_text(lookup[mid]) for mid in item["evidence"])):
+                    raise ValueError(
+                        f"{path}.source_kind/value：他者观察中的 direct 只允许逐字对应目标本人消息正文。"
+                        "请在已提供的 evidence_messages 内核对：若是本人原话，value 填原文；"
+                        "若是他人在聊天中的转述，标 reported 并在 note 注明发言者与未核实限制；"
+                        "若只是研究推断，标 inference、inferred=true 并在 note 写明依据与限制；"
+                        "证据不足则删除该条或列入 gaps。不得改写 Evidence ID 或编造引文。"
+                    )
 
 
 class NuwaWorkflow:
@@ -188,8 +347,12 @@ class NuwaWorkflow:
                 # expected answers or the whole corpus to widen its allowlist.
                 cited = citation_ids(context["skill_markdown"])
                 allowed = {m["id"] for m in self.index.messages(cited)}
+            elif name in ("nuwa_research", "nuwa_test_plan", "nuwa_evaluate"):
+                # Research and test metadata may contain citations that are not
+                # accompanied by a source message in this particular request.
+                allowed = {m["id"] for m in context.get("evidence_messages", [])}
             else:
-                allowed = ids_in(context) | {m["id"] for m in context.get("evidence_messages", [])}
+                allowed = request_evidence_ids(name, context)
             result = await self.llm.call(name, context, allowed, self.job_id, self.payload, validator, normalizer=normalizer)
             write_json(self.root / file, result)
             return result
@@ -261,7 +424,7 @@ class NuwaWorkflow:
                        "reason": "风格样本需约100字，且不可直接拼贴较长原话；语气辨识由独立模型评价。", "evidence": []})
         checks.append({"id": "known-coverage", "passed": len(plan["known"]) == 3,
                        "reason": f"获得 {len(plan['known'])}/3 个有明确原文立场的已知测试。", "evidence": []})
-        return {"checks": checks, "passed": all(x["passed"] for x in checks), "improvements": evaluation["improvements"],
+        return {"checks": checks, "passed": blocking_checks_passed(checks), "improvements": evaluation["improvements"],
                 "answers": answers["answers"], "plan": plan,
                 "skill_sha256": hashlib.sha256((self.target / "skill" / "SKILL.md").read_bytes()).hexdigest()}
 
@@ -281,6 +444,24 @@ class NuwaWorkflow:
         write_skill(self.target, self.person, self.persona, skill, self.observations, self.stats, self.quotes)
         return (self.target / "skill" / "SKILL.md").read_text(encoding="utf-8")
 
+    def close_portable_evidence(self):
+        """Persist full current-version messages for every emitted citation."""
+        if self.summary_only:
+            return
+        references = self.target / "skill" / "references"
+        markdown_paths = [self.target / "skill" / "SKILL.md", references / "quotes.md"]
+        markdown_paths.extend(sorted((references / "research").glob("*.md")))
+        cited = set()
+        for path in markdown_paths:
+            if path.is_file():
+                cited.update(citation_ids(path.read_text(encoding="utf-8")))
+        messages = {message["id"]: message for message in self.packet["evidence_messages"]}
+        messages.update({message["id"]: message for message in self.index.messages(cited)})
+        packet = {**self.packet, "evidence_messages": sorted(
+            messages.values(), key=lambda message: (message.get("sequence", 0), message["id"])
+        )}
+        write_json(references / "evidence.json", packet)
+
     async def run(self):
         settings = self.llm.settings(self.payload)
         parameters = {"method": METHOD, "model": settings["model"], "thinking": settings["thinking"],
@@ -290,6 +471,8 @@ class NuwaWorkflow:
         if not self.legacy:
             parameters["dimension_packets_sha256"] = hashlib.sha256(dumps(self.dimension_packets).encode()).hexdigest()
         previous = read_json(self.root / "parameters.json")
+        if previous and previous.get("method") != METHOD:
+            raise AppError("NUWA_METHOD_CHANGED", "Nuwa 证据或校验方法已更新；旧 Nuwa 检查点不能复用。请新建 full 蒸馏，兼容的前序结果仍可按指纹复用。")
         if previous and previous != parameters:
             raise AppError("NUWA_SETTINGS_CHANGED", "女娲阶段的提示词或证据已变化，请恢复设置或仅重跑 Skill 新版本；已有分片仍保留。")
         write_json(self.root / "parameters.json", parameters)
@@ -298,6 +481,7 @@ class NuwaWorkflow:
             write_json(self.target / "skill" / "references" / "dimension-evidence.json", self.dimension_packets)
         research, summary = await self.research()
         self.research_data = research
+        self.research_anchors = [] if self.summary_only else select_research_anchors(research)
         # Full research remains in six checkpoint files. Synthesis receives a
         # bounded cross-dimension selection, with contradictions selected first.
         self.research_context = research if self.legacy else [
@@ -315,28 +499,34 @@ class NuwaWorkflow:
         rounds, best, feedback = [], None, []
         for iteration in range(3):
             self.jobs.progress(self.job_id, f"女娲 · 框架提炼与独立验证 {iteration + 1}/3", .79 + iteration * .025)
-            synthesis = await self.request("nuwa_synthesize", f"synthesis-{iteration}.json", {**context, "feedback": feedback}, self.validate_synthesis)
+            synthesis = await self.request(
+                "nuwa_synthesize",
+                f"synthesis-{iteration}.json",
+                synthesis_context(self.packet, self.research_data, feedback, plan),
+                self.validate_synthesis,
+            )
             skill = select_framework(synthesis, self.summary_only)
+            skill["research_anchors"] = self.research_anchors
             self.checkpoint("synthesis", "女娲 · 提炼质量摘要", {"models": len(skill["models"]), "heuristics": len(skill["heuristics"]),
                             "selection": skill["selection"], "unknowns": skill["unknowns"]}, .8)
             markdown = self.render(skill)
             tested = await self.test(f"round-{iteration}", markdown, plan)
             tested["checks"] += self.content_checks(skill)
-            tested["passed"] = all(x["passed"] for x in tested["checks"])
+            tested["passed"] = blocking_checks_passed(tested["checks"])
             format_result = read_json(self.target / "skill_quality.json")
             passed = tested["passed"] and format_result["passed"] and not self.summary_only
             rank = (int(passed), sum(x["passed"] for x in tested["checks"]) + sum(x["passed"] for x in format_result["checks"]))
             record = {"iteration": iteration, "validation": tested, "format": format_result, "passed": passed}
             rounds.append(record)
             if best is None or rank > best[0]:
-                best = (rank, skill, tested, format_result, markdown)
+                best = (rank, skill, tested, format_result, markdown, synthesis)
             if passed:
                 break
             # No extra model calls can recover evidence absent from the supplied corpus.
-            if self.summary_only or not self.allowed or len(plan["known"]) < 3:
+            if self.summary_only or not self.allowed:
                 break
-            feedback = tested["improvements"] + [x["reason"] for x in tested["checks"] if not x["passed"]] + [x["name"] for x in format_result["checks"] if not x["passed"]]
-        _, skill, validation, format_result, markdown = best
+            feedback = synthesis_feedback(tested, format_result, plan)
+        _, skill, validation, format_result, markdown, synthesis = best
         self.render(skill)
         self.jobs.progress(self.job_id, "女娲 · 双视角独立精炼", .87)
         reviews = []
@@ -371,7 +561,7 @@ class NuwaWorkflow:
             refined_markdown = self.render(skill, additions)
             refined = await self.test("refined", refined_markdown, plan)
             refined["checks"] += self.content_checks(skill)
-            refined["passed"] = all(x["passed"] for x in refined["checks"])
+            refined["passed"] = blocking_checks_passed(refined["checks"])
             # Keep the previously verified result if refinement regresses any passing check.
             before = {x["id"] for x in validation["checks"] if x["passed"]}
             after = {x["id"] for x in refined["checks"] if x["passed"]}
@@ -390,10 +580,17 @@ class NuwaWorkflow:
             gaps.append(f"只有 {len(skill['models'])} 个候选通过三重检验；未补造模型以满足数量。")
         if self.summary_only:
             gaps.append("摘要模式没有原始观点与语气，不能验证人物立场或还原表达风格。")
+        self.close_portable_evidence()
         passed = validation["passed"] and format_result["passed"] and not self.summary_only
-        report = {"method": METHOD, "mode": "local_only", "status": "passed" if passed else "degraded", "completed_at": now(),
+        route = evidence_route(self.packet, self.research_data, synthesis, markdown, plan)
+        report = {"method": METHOD, "mode": "local_only", "status": nuwa_status(passed, validation["checks"], format_result["passed"], self.summary_only), "completed_at": now(),
                   "research": summary, "selection": skill["selection"], "models": len(skill["models"]), "heuristics": len(skill["heuristics"]),
-                  "gaps": gaps, "validation": validation, "rounds": rounds, "repair_rounds": len(rounds)-1,
+                  "gaps": gaps, "validation": validation, "evidence_route": route,
+                  "richness": {"models": len(skill["models"]), "heuristics": len(skill["heuristics"]),
+                               "tensions": len(skill["tensions"]), "known_tests": len(plan["known"]),
+                               "advisory_failures": [check["id"] for check in validation["checks"]
+                                                     if not check["passed"] and check["id"] in ADVISORY_CHECKS]},
+                  "rounds": rounds, "repair_rounds": len(rounds)-1,
                   "refinement": {"reviews": reviews, "integration": integration, "applied": additions if applied else [], "rejected": rejected},
                   "provenance": parameters, "checkpoints": read_json(self.root / "checkpoints.json", {}),
                   "note": "蒸馏模型已加载女娲 Skill 原文、提炼框架与人物模板；纯本地语料模式。六维研究、扮演和评审分别请求；语义验证并非本人认证，格式检查另列。"}
@@ -404,6 +601,7 @@ class NuwaWorkflow:
         write_json(self.target / "skill" / "references" / "nuwa-report.json", report)
         quality = {**format_result, "semantic_passed": passed, "nuwa_status": report["status"], "validation": validation["checks"]}
         write_json(self.target / "skill_quality.json", quality)
+        write_json(self.target / "skill" / "references" / "skill-quality.json", quality)
         atomic_write(self.target / "skill" / "references" / "workflow.md", "# 女娲流程记录\n\n" +
                      f"方法：{METHOD}；纯本地语料；修复 {len(rounds)-1}/2 轮。\n\n" +
                      "\n".join("- " + x for x in gaps) + "\n\n具体调研、候选筛选、测试问答及精炼报告见 nuwa-report.json。\n")

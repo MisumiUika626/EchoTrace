@@ -87,6 +87,205 @@ def test_actual_primary_source_in_other_dimension_remains_direct():
         validate_research_sources(output, context()["evidence_messages"], "01-persona.md")
 
 
+def test_direct_research_allows_other_speaker_only_as_interaction_context():
+    messages = [message(1, sender="them", text="我需要再考虑"),
+                message(2, sender="me", text="你可以慢慢想")]
+    mixed = {"findings": [finding([1, 2], value="我需要再考虑", inferred=False, note="")],
+             "contradictions": [], "gaps": []}
+    validate_research_sources(mixed, messages, "02-conversations.md")
+    validate_research_sources(mixed, messages, FILE)
+    mixed["findings"][0]["evidence"] = [2]
+    with pytest.raises(ValueError, match="目标本人"):
+        validate_research_sources(mixed, messages, "02-conversations.md")
+
+
+async def test_old_mixed_source_failure_recovers_locally_under_compatible_rule(app, no_retry_wait):
+    ctx = {"file": "02-conversations.md", "dimension": "对话与即时反应",
+           "evidence_messages": [message(1, sender="them", text="我需要再考虑"),
+                                 message(2, sender="me", text="你可以慢慢想")],
+           "expression_statistics": {}, "summary_only": False}
+    output = {"findings": [finding([1, 2], value="我需要再考虑", inferred=False, note="")],
+              "contradictions": [], "gaps": []}
+    requests = []
+
+    def provider(request):
+        requests.append(1)
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": dumps(output)}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+        })
+
+    def old_rule(document):
+        if 2 in document["findings"][0]["evidence"]:
+            raise ValueError("旧规则拒绝混合发言人")
+
+    state = app.state
+    job_id = extraction_job(state)
+    state.llm.transport = httpx.MockTransport(provider)
+    normalizer = lambda document: normalize_research_sources(document, ctx["evidence_messages"])
+    with pytest.raises(AppError) as error:
+        await state.llm.call("nuwa_research", ctx, {1, 2}, job_id, {}, old_rule,
+                             normalizer=normalizer, max_attempts=1)
+    assert error.value.code == "LLM_OUTPUT_INVALID"
+    assert len(requests) == 1
+
+    state.llm.transport = httpx.MockTransport(lambda _: pytest.fail("compatible saved candidate should not be resent"))
+    recovered = await state.llm.call(
+        "nuwa_research", ctx, {1, 2}, job_id, {},
+        lambda document: validate_research_sources(document, ctx["evidence_messages"], "02-conversations.md"),
+        normalizer=normalizer, max_attempts=1,
+    )
+    assert recovered == output
+    assert len(requests) == 1
+
+
+def test_external_dimension_accepts_verbatim_subject_response_but_not_embedded_quote_or_interpretation():
+    messages = [message(1, text=json.dumps({"text": "我需要再考虑", "elements": [
+        {"type": "reply", "data": {"content": "你做得不好"}}]}, ensure_ascii=False))]
+    def document(value, **changes):
+        return {"findings": [finding([1], value=value, inferred=False, note="", **changes)],
+                "contradictions": [], "gaps": []}
+
+    validate_research_sources(document("我需要再考虑"), messages, FILE)
+    for value in ("你做得不好", "他对批评感到自卑", "我需要再考虑，说明他缺乏信心"):
+        with pytest.raises(ValueError):
+            validate_research_sources(document(value), messages, FILE)
+    with pytest.raises(ValueError):
+        validate_research_sources(document("我需要再考虑"), [message(1, sender="me", text="我需要再考虑")], FILE)
+
+
+async def test_external_view_repair_gets_field_and_source_choices(app, no_retry_wait):
+    ctx = {"file": FILE, "dimension": "他者观察与批评",
+           "evidence_messages": [message(1, text="我需要再考虑")],
+           "expression_statistics": {}, "summary_only": False}
+    invalid = {"findings": [finding([1], value="他需要再考虑", inferred=False, note="")],
+               "contradictions": [], "gaps": []}
+    valid = {"findings": [finding([1], value="我需要再考虑", inferred=False, note="")],
+             "contradictions": [], "gaps": []}
+    requests = []
+
+    def provider(request):
+        requests.append(json.loads(request.content))
+        content = dumps(invalid if len(requests) == 1 else valid)
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": content}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+        })
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    output = await app.state.llm.call(
+        "nuwa_research", ctx, {1}, extraction_job(app.state), {},
+        lambda doc: validate_research_sources(doc, ctx["evidence_messages"], FILE),
+        max_attempts=2,
+    )
+    assert output == valid
+    assert len(requests) == 2
+    feedback = requests[1]["messages"][-1]["content"]
+    assert "findings[0]" in feedback
+    assert "source_kind" in feedback
+    assert "reported" in feedback and "inference" in feedback
+
+
+async def test_research_repairs_only_invalid_row_and_preserves_valid_row(app, no_retry_wait):
+    ctx = {"file": FILE, "dimension": "他者观察与批评",
+           "evidence_messages": [message(1, text="我需要再考虑")],
+           "expression_statistics": {}, "summary_only": False}
+    approved = finding([1], value="我需要再考虑", inferred=False, note="")
+    invalid = finding([1], value="他需要再考虑", inferred=False, note="")
+    repaired = finding([1], value="这是聊天中的间接印象", source_kind="inference",
+                       inferred=True, note="仅根据这句话推断，材料有限。")
+    requests = []
+
+    def provider(request):
+        requests.append(json.loads(request.content))
+        output = ({"findings": [approved, invalid], "contradictions": [], "gaps": []}
+                  if len(requests) == 1 else {"findings": [repaired]})
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": dumps(output)}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+        })
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    result = await app.state.llm.call(
+        "nuwa_research", ctx, {1}, extraction_job(app.state), {},
+        lambda doc: validate_research_sources(doc, ctx["evidence_messages"], FILE),
+        max_attempts=2,
+    )
+    assert result["findings"] == [approved, repaired]
+    assert len(requests) == 2
+    assert "已通过条目由程序保留" in requests[1]["messages"][-1]["content"]
+
+
+async def test_research_can_withdraw_only_unsupported_row(app, no_retry_wait):
+    ctx = {"file": FILE, "dimension": "他者观察与批评",
+           "evidence_messages": [message(1, text="我需要再考虑")],
+           "expression_statistics": {}, "summary_only": False}
+    approved = finding([1], value="我需要再考虑", inferred=False, note="")
+    invalid = finding([1], value="他很害怕被批评", inferred=False, note="")
+    requests = []
+
+    def provider(request):
+        requests.append(json.loads(request.content))
+        output = ({"findings": [approved, invalid], "contradictions": [], "gaps": []}
+                  if len(requests) == 1 else {"findings": []})
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": dumps(output)}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+        })
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    result = await app.state.llm.call(
+        "nuwa_research", ctx, {1}, extraction_job(app.state), {},
+        lambda doc: validate_research_sources(doc, ctx["evidence_messages"], FILE),
+        max_attempts=2,
+    )
+    assert result["findings"] == [approved]
+    assert result["gaps"]
+    assert len(requests) == 2
+    audit = read_json(next((app.state.db.root / "review").glob("withdrawn-research-*.json")))
+    assert audit["needs_review"] is True
+    assert audit["items"][0]["item"] == invalid
+
+
+@pytest.mark.parametrize("field", ["findings", "contradictions"])
+async def test_research_invalid_replacement_remains_failed_and_bounded(app, no_retry_wait, field):
+    ctx = {"file": FILE, "dimension": "他者观察与批评",
+           "evidence_messages": [message(1, text="我需要再考虑")],
+           "expression_statistics": {}, "summary_only": False}
+    invalid = finding([1], value="他需要再考虑", inferred=False, note="")
+    requests = []
+
+    def provider(request):
+        requests.append(json.loads(request.content))
+        output = {"findings": [], "contradictions": [], "gaps": []} if len(requests) == 1 else {field: [invalid]}
+        if len(requests) == 1:
+            output[field] = [invalid]
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": dumps(output)}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+        })
+
+    app.state.llm.transport = httpx.MockTransport(provider)
+    with pytest.raises(AppError) as error:
+        await app.state.llm.call(
+            "nuwa_research", ctx, {1}, extraction_job(app.state), {},
+            lambda doc: validate_research_sources(doc, ctx["evidence_messages"], FILE),
+            max_attempts=2,
+        )
+    assert error.value.code == "LLM_OUTPUT_INVALID"
+    assert len(requests) == 2
+    assert field in requests[1]["messages"][-1]["content"]
+
+
+def test_external_dimension_retains_explicit_reported_and_inference_without_promoting_either():
+    output = {"findings": [finding([1], source_kind="reported", inferred=False),
+                           finding([1], source_kind="inference", inferred=True)],
+              "contradictions": [], "gaps": []}
+    before = copy.deepcopy(output)
+    validate_research_sources(output, context()["evidence_messages"], FILE)
+    assert output == before
+
+
 @pytest.mark.parametrize("resume", [False, True])
 async def test_real_gateway_and_workflow_checkpoint_recover_without_rebilling(app, model, tmp_path, no_retry_wait, resume):
     s = app.state

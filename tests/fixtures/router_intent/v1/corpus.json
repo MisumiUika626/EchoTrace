@@ -1,0 +1,72 @@
+[
+  {
+    "seed_key": "agree-1",
+    "scene": "agree_view",
+    "text": "这个角度挺有道理的。",
+    "reminder": "适合回应清晰、低风险的个人观点；不代表确认事实。",
+    "enabled": true
+  },
+  {
+    "seed_key": "agree-2",
+    "scene": "agree_view",
+    "text": "嗯，我能理解你为什么会这么想。",
+    "reminder": "表达理解，不替对方的结论背书。",
+    "enabled": true
+  },
+  {
+    "seed_key": "share-1",
+    "scene": "respond_share",
+    "text": "原来是这样，谢谢你和我分享。",
+    "reminder": "适合承接日常见闻或近况。",
+    "enabled": true
+  },
+  {
+    "seed_key": "share-2",
+    "scene": "respond_share",
+    "text": "听起来还挺有意思的。",
+    "reminder": "只回应分享本身，不补充未经确认的判断。",
+    "enabled": true
+  },
+  {
+    "seed_key": "thank-1",
+    "scene": "thank",
+    "text": "谢谢你，真的很贴心。",
+    "reminder": "适合回应日常帮助或提醒。",
+    "enabled": true
+  },
+  {
+    "seed_key": "thank-2",
+    "scene": "thank",
+    "text": "收到啦，谢谢你专门告诉我。",
+    "reminder": "适合回应通知、提醒或信息分享。",
+    "enabled": true
+  },
+  {
+    "seed_key": "care-1",
+    "scene": "care",
+    "text": "听起来你有点累，先照顾好自己。",
+    "reminder": "只做轻度关心，不提供医疗判断。",
+    "enabled": true
+  },
+  {
+    "seed_key": "care-2",
+    "scene": "care",
+    "text": "辛苦了，如果你想聊聊，我可以听听。",
+    "reminder": "给对方选择空间，不要求对方说明隐私。",
+    "enabled": true
+  },
+  {
+    "seed_key": "close-1",
+    "scene": "close",
+    "text": "好呀，那我们回头再聊。",
+    "reminder": "用于自然收尾，不暗示额外承诺。",
+    "enabled": true
+  },
+  {
+    "seed_key": "close-2",
+    "scene": "close",
+    "text": "那先这样，祝你接下来一切顺利。",
+    "reminder": "适合礼貌结束一般日常对话。",
+    "enabled": true
+  }
+]

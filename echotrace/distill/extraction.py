@@ -3,6 +3,7 @@ import hashlib
 from datetime import datetime
 
 from echotrace.distill.quotes import validate_quotes
+from echotrace.distill.source_text import authored_text
 from echotrace.ingest.parsers import TZ
 from echotrace.util import AppError, dumps, read_json, write_json
 
@@ -25,7 +26,7 @@ def normalize_reported_observations(output, messages):
         if (item["inferred"] and quote.strip() and sources
                 and len(sources) == len(item["evidence"])
                 and all(m["sender"] in ("me", "A") for m in sources)
-                and any(quote in m["text"] for m in sources)):
+                and any(quote in authored_text(m) for m in sources)):
             corrections.append({"index": index, "original_quote": quote, "original_note": item["note"], "evidence": item["evidence"],
                                 "reason": "另一位发言人的引文不能作为目标本人原话；保留为有来源的推断。"})
             item["quote"] = ""
@@ -41,7 +42,7 @@ def validate_observations(output, messages):
         targets = [m for m in sources if m["sender"] in ("them", "B")]
         if not targets and not item["inferred"]:
             raise ValueError("人物直接观察必须有目标本人发言；他人转述只能标为推断并注明限制")
-        if item["quote"] and not any(item["quote"] in m["text"] for m in targets):
+        if item["quote"] and not any(item["quote"] in authored_text(m) for m in targets):
             raise ValueError("观察引文必须逐字出自目标本人，不能引用另一位发言人的话；无本人原话时 quote 应为空字符串，转述只能标为推断并注明依据")
 
 

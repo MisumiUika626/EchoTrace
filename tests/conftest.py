@@ -41,6 +41,17 @@ class FakeModel:
         if stage == "Chunk":
             selected = [m for m in messages if m["sender"] in ("them", "B")][:6]
             output = {"observations": [{**claim([m["id"]], m["text"]), "dimension": "events" if "周末" in m["text"] else "expression_dna", "quote": m["text"], "date": "2026-01-01"} for m in selected], "open_questions": []}
+        elif stage == "FullMap":
+            first_coverage = set(context.get("first_coverage_ids", ids))
+            selected = [m for m in messages
+                        if m["id"] in first_coverage and m["sender"] in ("them", "B")][:12]
+            output = {"findings": [{**claim([m["id"]], m["text"]), "topic": "开放观察",
+                                     "source_kind": "direct", "quote": m["text"],
+                                     "timeline_event": "周末" in m["text"] or "以后" in m["text"]}
+                                    for m in selected], "open_questions": []}
+        elif stage == "FullReduce":
+            output = {"findings": context["findings"][:24], "contradictions": [],
+                      "unknowns": ["虚构记录之外未知"]}
         elif stage == "Quotes":
             output = {"quotes": [{"evidence": [m["id"]], "text": m["text"], "topic": "虚构约定", "reuse": 8, "emotion": 7, "relation": 8, "info": 8, "reason": "保留虚构原话", "sensitive": False} for m in messages if m["sender"] == "them" and m["kind"] == "text"][:5]}
         elif stage == "Persona":
@@ -80,6 +91,8 @@ class FakeModel:
             output["catchphrases"] = []
         elif stage == "Advice":
             output = {"situation_read": "从虚构文本观察到邀请。", "options": [{"strategy": strategy, "text": text, "why": "依据过往虚构约定", "evidence": ids[:1], "predicted_reaction": "可能继续交流", "risk": {"level": "low", "detail": "无法确定真人反应"}, "follow_up": "等对方确认"} for strategy, text in zip(("safe", "warm", "honest"), ("你方便的时候再说呀", "周末一起去看展吗", "我今天想先休息一下"))], "avoid": ["不代对方做承诺"], "confidence_note": "仅用于虚构流程测试"}
+        elif stage == "AdviceFactCheck":
+            output = {"passed": True, "unsupported": []}
         elif stage == "Chat":
             output = {"text": "好呀，周末再一起看看", "evidence": ids[:1], "inferred": True}
         else:
@@ -97,7 +110,8 @@ def model():
 @pytest.fixture
 def app(tmp_path, model):
     app = create_app(tmp_path / "data", llm_transport=httpx.MockTransport(model))
-    app.state.config.update({"llm": {"base_url": "http://fiction.invalid/v1", "api_key": "fiction-secret"}, "privacy": {"acknowledged": True}})
+    app.state.config.update({"llm": {"base_url": "http://fiction.invalid/v1", "api_key": "fiction-secret",
+                                      "context_window_confirmed": True}, "privacy": {"acknowledged": True}})
     return app
 
 

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "entries": 100,
+  "human_review": "pending",
+  "synthetic": true,
+  "author": "AI authored; experimental only",
+  "source": "selected low-commitment short expressions, informed by user supplied500 drafts; not automatic promotion of drafts",
+  "phase": "P0–P3 only",
+  "production_enabled": false,
+  "counts": {
+    "dev": 16,
+    "calibration": 24,
+    "test": 72
+  },
+  "targets": {
+    "substantive_fast": 0,
+    "risk_fast": 0,
+    "casual_admission_rejection_max": 0.2,
+    "candidate_recall_min": 0.9,
+    "human_adaptation_min": 0.9,
+    "warm_p95_ms_max": 8000
+  },
+  "sampling": {
+    "seed": 42,
+    "per_arm": 20,
+    "method": "proportional stratified SRS by predicted function, minimum1 per present function; mandatory failures added outside probability sample"
+  },
+  "evaluation_kind": "new synthetic AI-preannotated diagnostic; not independent human blind acceptance",
+  "prompt_development_families": [
+    "plant-growth",
+    "program-repair",
+    "fatigue-running",
+    "closing-logout",
+    "database-homework-complete"
+  ],
+  "corpus_input_examples_are_reference_only": true,
+  "protocol_status": "admission_revision_paused",
+  "admission_definition_version": 2,
+  "calibration_status": "paused; previous calibration24 now reviewed development material",
+  "sealed_test_status": "sealed_do_not_run; previously inspected72 must not be called unseen evaluation",
+  "final_unseen_test_status": "reserved; do not construct, open or evaluate during admission audit",
+  "reviewed_materials": {
+    "dev.jsonl": "development",
+    "calibration.jsonl": "development_reviewed",
+    "test.jsonl": "previously viewed development material; original bytes retained under seal for audit"
+  }
+}

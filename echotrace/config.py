@@ -4,7 +4,7 @@ import threading
 from pathlib import Path
 from urllib.parse import urlparse
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .util import AppError, dumps, read_json, write_json
 
@@ -13,21 +13,29 @@ DEFAULTS = {
     "llm": {"base_url": "", "model": DEFAULT_MODEL, "thinking": "max", "temperature": 0.2,
             "adapter": "reasoning_effort", "thinking_field": "reasoning_effort",
             "thinking_values": {"low": "low", "medium": "medium", "high": "high", "max": "max"},
-            "timeout": 120, "concurrency": 2, "max_tokens": 8192, "context_window": 131072},
+            "timeout": 120, "concurrency": 2, "max_tokens": 8192, "context_window": 131072,
+            "context_window_confirmed": False},
     "qce": {"base_url": "http://127.0.0.1:40653"},
     "privacy": {"allow_raw": True, "summary_only": False, "acknowledged": False},
     "cleaning": {"filter_system": True, "merge_repeats": True, "truncate_at": 2000},
     "advisor": {"recent_n": 100, "idle_hint": True, "token_budget": 16000},
+    "router": {"enabled": True, "q1_enabled": False, "base_url": "http://127.0.0.1:11434",
+               "selector_model": "qwen3:0.6b", "embedding_model": "nomic-embed-text",
+               "timeout": 8, "recent_messages": 6,
+               "input_cost_per_million": None, "output_cost_per_million": None},
     "embedding": {"provider": "local_hash", "local_model_path": ""},
     "radar": {"weights": [0.6, 0.4], "scales": {"affinity": 3, "intimacy": 4, "trust": 8,
               "dependence": 8, "initiative": 1, "stability": 1, "openness": 1, "progression": 8}},
 }
 
 
-def loopback_url(url: str) -> str:
+def loopback_url(url: str, service="QCE") -> str:
     p = urlparse(url)
-    if p.scheme not in {"http", "https"} or p.hostname not in {"127.0.0.1", "localhost", "::1"} or p.username:
-        raise AppError("LOCAL_ONLY", "QCE 地址必须是本机回环地址。")
+    allowed = {"127.0.0.1", "localhost", "::1"}
+    if os.environ.get("ECHOTRACE_DOCKER") == "1":
+        allowed.add("host.docker.internal")
+    if p.scheme not in {"http", "https"} or p.hostname not in allowed or p.username:
+        raise AppError("LOCAL_ONLY", f"{service} 地址必须是本机地址。")
     return url.rstrip("/")
 
 
@@ -43,6 +51,7 @@ class ModelSettings(BaseModel):
     concurrency: int = Field(ge=1, le=4)
     max_tokens: int = Field(ge=256, le=393216)
     context_window: int = Field(default=131072, ge=16384, le=2097152)
+    context_window_confirmed: bool = False
 
 
 class PrivacySettings(BaseModel):
@@ -63,6 +72,20 @@ class AdvisorSettings(BaseModel):
     token_budget: int = Field(ge=6000, le=100000)
 
 
+class RouterSettings(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    enabled: bool
+    q1_enabled: bool = False
+    base_url: str
+    selector_model: str = Field(min_length=1, max_length=200)
+    embedding_model: str = Field(min_length=1, max_length=200)
+    timeout: int = Field(ge=1, le=120)
+    recent_messages: int = Field(ge=1, le=20)
+    input_cost_per_million: float | None = Field(default=None, ge=0)
+    output_cost_per_million: float | None = Field(default=None, ge=0)
+
+
 class EmbeddingSettings(BaseModel):
     provider: str = Field(pattern="^(local_hash|local_model)$")
     local_model_path: str = Field(max_length=2000)
@@ -79,16 +102,23 @@ class Config:
         self.lock = threading.RLock()
         self.secrets_path = self.root / ".secrets.json"
 
-    def get(self, secrets=False):
+    def get_offline(self):
+        """Load persisted public settings without opening the secret store."""
         result = copy.deepcopy(DEFAULTS)
         import json
         for row in self.db.rows("SELECT * FROM settings"):
             if row["key"] in result:
                 result[row["key"]].update(json.loads(row["value"]))
+        result["llm"]["api_key"] = ""
+        result["qce"]["token"] = ""
+        result["data_dir"] = str(self.root)
+        return result
+
+    def get(self, secrets=False):
+        result = self.get_offline()
         keys = read_json(self.secrets_path, {})
         for group, key in (("llm", "api_key"), ("qce", "token")):
             result[group][key] = keys.get(group, "") if secrets else ("****" if keys.get(group) else "")
-        result["data_dir"] = str(self.root)
         return result
 
     def update(self, patch):
@@ -102,7 +132,8 @@ class Config:
                     current[group].update(patch[group])
             ModelSettings.model_validate(current["llm"])
             for group, schema in (("privacy", PrivacySettings), ("cleaning", CleaningSettings),
-                                  ("advisor", AdvisorSettings), ("embedding", EmbeddingSettings)):
+                                  ("advisor", AdvisorSettings), ("router", RouterSettings),
+                                  ("embedding", EmbeddingSettings)):
                 schema.model_validate(current[group])
             radar = RadarSettings.model_validate(current["radar"])
             if radar.weights != (.6, .4) or set(radar.scales) != set(DEFAULTS["radar"]["scales"]) or any(not .1 <= v <= 100 for v in radar.scales.values()):
@@ -113,6 +144,10 @@ class Config:
             if url and (urlparse(url).scheme not in {"https", "http"} or not urlparse(url).hostname or urlparse(url).username):
                 raise AppError("INVALID_URL", "模型地址需要完整的 http(s) URL。")
             loopback_url(current["qce"]["base_url"])
+            loopback_url(current["router"]["base_url"], "Router")
+            if any("cloud" in current["router"][key].lower()
+                   for key in ("selector_model", "embedding_model")):
+                raise AppError("LOCAL_ONLY", "Router 只允许使用本地 Ollama 模型，不能配置 cloud 模型。")
             for group, key in (("llm", "api_key"), ("qce", "token")):
                 value = current[group].pop(key, "")
                 if not isinstance(value, str):

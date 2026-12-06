@@ -21,6 +21,9 @@ from echotrace.ingest.cleaner import import_files
 from echotrace.ingest.qce_client import QCEClient
 from echotrace.jobs import JobManager
 from echotrace.llm.client import LLMClient
+from echotrace.polite_library import PoliteLibrary
+from echotrace.router import OllamaClient, PoliteRetriever
+from echotrace.router.service import ReplyRouter
 from echotrace.util import AppError, now
 
 
@@ -31,10 +34,19 @@ def create_app(data_dir=None, llm_transport=None, qce_transport=None):
     llm = LLMClient(config, jobs, llm_transport)
     pipeline = Pipeline(db, config, jobs, llm)
     qce = QCEClient(db, config, jobs, qce_transport)
+    polite_library = PoliteLibrary(db)
+    ollama = OllamaClient(config.get_offline()["router"])
+    reply_router = ReplyRouter(db, config, polite_library, ollama,
+                               PoliteRetriever(db, polite_library, ollama))
 
     async def run_import(job_id, payload):
-        return await asyncio.to_thread(import_files, db, config, payload["paths"], payload["name"], payload.get("uid", ""), payload["me"], payload.get("pattern"),
-                                       lambda read, added: jobs.progress(job_id, f"已解析 {read:,} 条，新增 {added:,} 条", min(.9, read / (read + 2000))))
+        return await asyncio.to_thread(
+            import_files, db, config, payload["paths"], payload["name"], payload.get("uid", ""), payload["me"],
+            payload.get("pattern"),
+            lambda read, added: jobs.progress(job_id, f"已解析 {read:,} 条，新增 {added:,} 条", min(.9, read / (read + 2000))),
+            payload.get("encoding"),
+            payload.get("source_meta"),
+        )
     jobs.handlers = {"import": run_import, "distill": pipeline.run, "qce_export": qce.export}
 
     async def backups_loop():
@@ -54,12 +66,15 @@ def create_app(data_dir=None, llm_transport=None, qce_transport=None):
         scheduler.cancel()
         with suppress(asyncio.CancelledError):
             await scheduler
+        await reply_router.q1.close()
         await jobs.shutdown()
 
     app = FastAPI(title="EchoTrace", version="0.1.0", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
     app.state.db, app.state.config, app.state.jobs = db, config, jobs
     app.state.llm, app.state.pipeline, app.state.qce = llm, pipeline, qce
-    app.state.advisor = Advisor(db, config, llm)
+    app.state.advisor = Advisor(db, config, llm, polite_library)
+    app.state.polite_library = polite_library
+    app.state.reply_router = reply_router
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):
