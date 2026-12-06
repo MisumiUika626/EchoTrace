@@ -10,7 +10,7 @@ import DistillDialog from './DistillDialog';
 import NuwaReport from './NuwaReport';
 
 const tabs=[['messages',t.browse],['persona',t.portrait],['radar',t.radar],['quotes',t.quotes],['skill',t.skill],['chat',t.chat],['versions',t.versions]];
-export default function Person({cid,onBack,onStarted,notify,onEvidence,onRefreshContacts}:{cid:number,onBack:()=>void,onStarted:(job:any)=>void,notify:(v:string)=>void,onEvidence:(id:string|number)=>void,onRefreshContacts:()=>void}){
+export default function Person({theme,cid,onBack,onStarted,notify,onEvidence,onRefreshContacts}:{theme:'light'|'dark',cid:number,onBack:()=>void,onStarted:(job:any)=>void,notify:(v:string)=>void,onEvidence:(id:string|number)=>void,onRefreshContacts:()=>void}){
  const detail=useApi(`/contacts/${cid}`),[tab,setTab]=useState('messages'),[importOpen,setImportOpen]=useState(false),[distillOpen,setDistillOpen]=useState(false),[deleteError,setDeleteError]=useState(''),[deleting,setDeleting]=useState(false);
  if(detail.loading)return <Loading/>;if(detail.error)return <ErrorBox error={detail.error} retry={detail.refresh}/>;if(!detail.data)return null;
  const p=detail.data;
@@ -20,7 +20,7 @@ export default function Person({cid,onBack,onStarted,notify,onEvidence,onRefresh
  <div className="tabs">{tabs.map(([key,label])=><button key={key} className={key===tab?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>
  {tab==='messages'&&<MessagesTab cid={cid} stats={p.stats} onChanged={()=>{detail.refresh();onRefreshContacts()}} onEvidence={onEvidence} notify={notify}/>}
  {tab==='persona'&&<PersonaTab cid={cid} hasVersion={!!p.version} onDistill={()=>setDistillOpen(true)} onEvidence={onEvidence}/>}
- {tab==='radar'&&<RadarTab cid={cid} hasVersion={!!p.version} onEvidence={onEvidence}/>}
+ {tab==='radar'&&<RadarTab theme={theme} cid={cid} hasVersion={!!p.version} onEvidence={onEvidence}/>}
  {tab==='quotes'&&<QuotesTab cid={cid} onEvidence={onEvidence} notify={notify}/>}
  {tab==='skill'&&<SkillTab cid={cid} hasVersion={!!p.version} notify={notify} onStarted={onStarted}/>}
  {tab==='chat'&&<ChatTab cid={cid} hasVersion={!!p.version} onEvidence={onEvidence} notify={notify}/>}
@@ -45,11 +45,15 @@ function PersonaTab({cid,hasVersion,onDistill,onEvidence}:{cid:number,hasVersion
  return <div className="persona-grid">{resource.data?.sections.map((section:any,index:number)=><section className="panel persona-section" key={section.key}><header><span className="section-number">0{index+1}</span><h3>{section.title}</h3></header>{section.items.length?section.items.map((claim:any,i:number)=><div key={i} className={`claim ${claim.inferred?'inferred':''}`}><div className="claim-meta"><Badge tone={claim.inferred?'amber':'green'}>{claim.inferred?t.inferred:t.source}</Badge><span>{t.confidence} {Math.round(claim.confidence*100)}%</span></div><p>{claim.value}</p>{claim.note&&<small>{claim.note}</small>}<Evidence ids={claim.evidence} onOpen={onEvidence}/></div>):<p className="muted">{t.noData}</p>}</section>)}{resource.data?.tensions?.length>0&&<section className="panel"><h3>{t.unknowns}</h3>{resource.data.tensions.map((x:any,i:number)=><div className="claim inferred" key={i}><p>{x.value}</p><Evidence ids={x.evidence} onOpen={onEvidence}/></div>)}</section>}</div>
 }
 
-function RadarTab({cid,hasVersion,onEvidence}:{cid:number,hasVersion:boolean,onEvidence:(id:string|number)=>void}){
+function RadarTab({theme,cid,hasVersion,onEvidence}:{theme:'light'|'dark',cid:number,hasVersion:boolean,onEvidence:(id:string|number)=>void}){
  const r=useApi(hasVersion?`/contacts/${cid}/radar`:null),[selected,setSelected]=useState(0),[period,setPeriod]=useState('all');
  const scoped=r.data?[...(r.data.metrics.monthly||[]),...(r.data.metrics.ranges||[])].find((m:any)=>m.period===period):null;
  const dimensions=r.data?.dimensions||[];
- const option=useMemo(()=>({animationDuration:500,radar:{indicator:dimensions.map((d:any)=>({name:d.label,max:100})),axisName:{color:'#abb1c5',fontSize:12},splitArea:{areaStyle:{color:['rgba(157,135,255,.015)','rgba(157,135,255,.03)']}},splitLine:{lineStyle:{color:'#2c2b3d'}},axisLine:{lineStyle:{color:'#2c2b3d'}},radius:'68%'},series:[{type:'radar',data:[{value:dimensions.map((d:any)=>scoped?scoped.anchors[d.key].score:d.score),name:scoped?t.anchor:t.combined,areaStyle:{color:'rgba(167,139,250,.2)'},lineStyle:{color:'#b39af7',width:2},itemStyle:{color:'#b39af7'},symbolSize:5}]}]}),[r.data,period]);
+ const labelColor = theme === 'light' ? '#606977' : '#abb1c5';
+ const gridColor = theme === 'light' ? '#e3e6ed' : '#373743';
+ const seriesColor = theme === 'light' ? '#3346d8' : '#b39af7';
+ const areaColor = theme === 'light' ? 'rgba(51,70,216,.12)' : 'rgba(167,139,250,.2)';
+ const option=useMemo(()=>({animationDuration:500,radar:{indicator:dimensions.map((d:any)=>({name:d.label,max:100})),axisName:{color:labelColor,fontSize:12},splitArea:{areaStyle:{color:['rgba(157,135,255,.015)','rgba(157,135,255,.03)']}},splitLine:{lineStyle:{color:gridColor}},axisLine:{lineStyle:{color:gridColor}},radius:'68%'},series:[{type:'radar',data:[{value:dimensions.map((d:any)=>scoped?scoped.anchors[d.key].score:d.score),name:scoped?t.anchor:t.combined,areaStyle:{color:areaColor},lineStyle:{color:seriesColor,width:2},itemStyle:{color:seriesColor},symbolSize:5}]}]}),[r.data,period,labelColor,gridColor,seriesColor,areaColor]);
  if(!hasVersion)return <Empty title={t.noPersona} subtitle={t.noPersonaSub}/>;if(r.loading)return <Loading/>;if(r.error)return <ErrorBox error={r.error} retry={r.refresh}/>;if(!r.data)return null;
  const dim=dimensions[selected],anchor=scoped?.anchors[dim.key],monthly=r.data.metrics.monthly;
  const allEvents=r.data.metrics.timeline||[];
@@ -66,7 +70,7 @@ function RadarTab({cid,hasVersion,onEvidence}:{cid:number,hasVersion:boolean,onE
    {anchor?<><p>{t.localPeriod}</p><p className="muted">{t.localPeriodNote}</p><p className="footnote">{num(scoped.sample)} {t.messagesUnit}</p><Evidence ids={anchor.evidence} onOpen={onEvidence}/></>:<><p>{dim.interpretation}</p><div className="score-bars">{[[t.anchor,dim.anchor_score],[t.modelScore,dim.model_score]].map(([label,value])=><div key={label as string}><span>{label}</span><strong>{value}</strong><i style={{width:`${value}%`}}/></div>)}</div><div className="dimension-meta"><span>{t.confidence} {Math.round(dim.confidence*100)}%</span><span>{t[dim.trend as 'rising'|'flat'|'falling']}</span></div>{dim.conflict_note&&<p className="notice">{t.divergence}：{dim.conflict_note}</p>}<Evidence ids={dim.evidence} onOpen={onEvidence}/></>}
   </section>
  </div>
- <section className="panel trend-panel"><h3>{t.trend} · {dim.label}</h3><p className="muted">{t.trendNote}</p><Chart height={230} option={{tooltip:{trigger:'axis',renderMode:'richText'},grid:{left:35,right:20,top:35,bottom:30},xAxis:{type:'category',data:monthly.map((m:any)=>m.period),axisLine:{lineStyle:{color:'#373743'}},axisLabel:{color:'#8a8c9e'}},yAxis:{type:'value',min:0,max:100,splitLine:{lineStyle:{color:'#262630'}},axisLabel:{color:'#8a8c9e'}},series:[{name:t.anchor,type:'line',smooth:true,data:monthly.map((m:any)=>m.anchors[dim.key].score),lineStyle:{color:'#b39af7'},itemStyle:{color:'#b39af7'},areaStyle:{color:'rgba(179,154,247,.06)'},markPoint:{symbol:'pin',symbolSize:32,data:marks,itemStyle:{color:'#9c7ed1'}}}]}}/></section>
+ <section className="panel trend-panel"><h3>{t.trend} · {dim.label}</h3><p className="muted">{t.trendNote}</p><Chart height={230} option={{tooltip:{trigger:'axis',renderMode:'richText'},grid:{left:35,right:20,top:35,bottom:30},xAxis:{type:'category',data:monthly.map((m:any)=>m.period),axisLine:{lineStyle:{color:gridColor}},axisLabel:{color:labelColor}},yAxis:{type:'value',min:0,max:100,splitLine:{lineStyle:{color:gridColor}},axisLabel:{color:labelColor}},series:[{name:t.anchor,type:'line',smooth:true,data:monthly.map((m:any)=>m.anchors[dim.key].score),lineStyle:{color:seriesColor},itemStyle:{color:seriesColor},areaStyle:{color:areaColor},markPoint:{symbol:'pin',symbolSize:32,data:marks,itemStyle:{color:seriesColor}}}]}}/></section>
  <section className="panel timeline-panel"><h3>{t.timeline}</h3><p className="muted">{t.timelineNote}</p><div className="timeline-list">{events.length?events.map((event:any,i:number)=><article className="timeline-event" key={i}><time>{event.date}</time><div><Badge tone={event.inferred?'amber':'green'}>{event.inferred?t.inferred:t.source}</Badge><p>{event.event}</p>{event.note&&<small>{event.note}</small>}<Evidence ids={event.evidence} onOpen={onEvidence}/></div></article>):<p className="muted">{t.noEvents}</p>}</div></section>
  <p className="disclaimer"><ShieldCheck size={16}/>{t.radarNote}</p></>
 }

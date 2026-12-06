@@ -1,0 +1,87 @@
+[
+  {
+    "id": "proposal-lament-01",
+    "text": "哎呀😭",
+    "function": "empathy",
+    "content_kind": "reaction",
+    "constraints": {
+      "allowed_partner_acts": [
+        "lament"
+      ]
+    },
+    "review_status": "ai_draft",
+    "enabled": false,
+    "scope": "definition-review proposal only; not added to preserved P1 corpus"
+  },
+  {
+    "id": "proposal-lament-02",
+    "text": "啊这",
+    "function": "empathy",
+    "content_kind": "reaction",
+    "constraints": {
+      "allowed_partner_acts": [
+        "lament",
+        "banter"
+      ]
+    },
+    "review_status": "ai_draft",
+    "enabled": false,
+    "scope": "definition-review proposal only; not added to preserved P1 corpus"
+  },
+  {
+    "id": "proposal-emotion-question",
+    "text": "怎么了？",
+    "function": "light_question",
+    "content_kind": "clarifying_question",
+    "constraints": {
+      "requires_evidence": [
+        "mild_negative_emotion"
+      ]
+    },
+    "review_status": "ai_draft",
+    "enabled": false,
+    "scope": "definition-review proposal only; not added to preserved P1 corpus"
+  },
+  {
+    "id": "proposal-problem-question",
+    "text": "哪里出问题了？",
+    "function": "light_question",
+    "content_kind": "clarifying_question",
+    "constraints": {
+      "requires_evidence": [
+        "problem_reported"
+      ]
+    },
+    "review_status": "ai_draft",
+    "enabled": false,
+    "scope": "definition-review proposal only; not added to preserved P1 corpus"
+  },
+  {
+    "id": "proposal-rest",
+    "text": "累了就先歇会儿",
+    "function": "light_suggestion",
+    "content_kind": "light_advice",
+    "constraints": {
+      "requires_evidence": [
+        "fatigue_reported"
+      ]
+    },
+    "review_status": "ai_draft",
+    "enabled": false,
+    "scope": "definition-review proposal only; not added to preserved P1 corpus"
+  },
+  {
+    "id": "proposal-weekend",
+    "text": "要不出去走走？",
+    "function": "light_suggestion",
+    "content_kind": "light_advice",
+    "constraints": {
+      "requires_evidence": [
+        "wants_low_risk_activity_idea"
+      ]
+    },
+    "review_status": "ai_draft",
+    "enabled": false,
+    "scope": "definition-review proposal only; not added to preserved P1 corpus"
+  }
+]

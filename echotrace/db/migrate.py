@@ -61,6 +61,8 @@ class Database:
         conn.execute("PRAGMA cache_size=-16000")
         conn.execute("PRAGMA temp_store=MEMORY")
         try:
+            if self.vector_available:
+                self.load_vec(conn)
             yield conn
             conn.commit()
         except BaseException:

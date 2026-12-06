@@ -1,0 +1,5230 @@
+[
+  {
+    "id": "short-praise-01",
+    "text": "不错不错",
+    "function": "praise",
+    "synonym_group": "praise-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-02",
+    "text": "可以啊",
+    "function": "praise",
+    "synonym_group": "praise-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-03",
+    "text": "挺好的",
+    "function": "praise",
+    "synonym_group": "praise-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-04",
+    "text": "可以可以",
+    "function": "praise",
+    "synonym_group": "praise-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-05",
+    "text": "蛮不错的",
+    "function": "praise",
+    "synonym_group": "praise-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-06",
+    "text": "挺棒的",
+    "function": "praise",
+    "synonym_group": "praise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-07",
+    "text": "不错嘛",
+    "function": "praise",
+    "synonym_group": "praise-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-08",
+    "text": "挺好呀",
+    "function": "praise",
+    "synonym_group": "praise-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-09",
+    "text": "可以呀",
+    "function": "praise",
+    "synonym_group": "praise-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-praise-10",
+    "text": "很可以嘛",
+    "function": "praise",
+    "synonym_group": "praise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-praise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我练的手工比前几天像样多了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-praise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "这个小计划终于往前动了一步"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_progress",
+      "source_seed_keys": [
+        "draft500-celebrate_progress-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-01",
+    "text": "恭喜恭喜",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-02",
+    "text": "恭喜呀",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-03",
+    "text": "太棒了",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-04",
+    "text": "真棒呀",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-05",
+    "text": "恭喜啦",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-06",
+    "text": "真替你开心",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-07",
+    "text": "这下值得开心",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-08",
+    "text": "真是好消息",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-celebrate-09",
+    "text": "替你高兴",
+    "function": "celebrate",
+    "synonym_group": "celebrate-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-celebrate0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我的驾照考试通过了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-celebrate1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "报名比赛的作品终于全部做完了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": true,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "celebrate_achievement",
+      "source_seed_keys": [
+        "draft500-celebrate_achievement-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-01",
+    "text": "不客气",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-02",
+    "text": "不用客气",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-03",
+    "text": "客气啦",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-04",
+    "text": "别客气呀",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-05",
+    "text": "小事小事",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-06",
+    "text": "哈哈不客气",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-07",
+    "text": "不用这么客气",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-08",
+    "text": "别这么客气",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-respond_thanks-09",
+    "text": "不用谢啦",
+    "function": "respond_thanks",
+    "synonym_group": "respond_thanks-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-respond_thanks0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你帮我搬书箱"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-respond_thanks1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "谢谢你刚才提醒我关窗"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": true,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "thank"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "respond_thanks",
+      "source_seed_keys": [
+        "draft500-respond_thanks-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-01",
+    "text": "收到啦",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-02",
+    "text": "看到了",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-03",
+    "text": "好，收到",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-04",
+    "text": "收到收到",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-05",
+    "text": "明白啦",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-06",
+    "text": "好，我知道了",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-07",
+    "text": "好的，收到",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-08",
+    "text": "嗯嗯，知道啦",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-ack_notice-09",
+    "text": "收到，谢谢提醒",
+    "function": "ack_notice",
+    "synonym_group": "ack_notice-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-ack_notice0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "明天集合的地点发你了"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-ack_notice1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "提醒一下，活动改到下午两点"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "notice"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "acknowledge_notice",
+      "source_seed_keys": [
+        "draft500-acknowledge_notice-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-01",
+    "text": "辛苦啦",
+    "function": "empathy",
+    "synonym_group": "empathy-fatigue-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "来回搬东西，今天真累"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "连续站了好久，腿都累了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": true,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "fatigue"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "light_fatigue",
+      "source_seed_keys": [
+        "draft500-light_fatigue-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-02",
+    "text": "辛苦了",
+    "function": "empathy",
+    "synonym_group": "empathy-fatigue-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "来回搬东西，今天真累"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "连续站了好久，腿都累了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": true,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "fatigue"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "light_fatigue",
+      "source_seed_keys": [
+        "draft500-light_fatigue-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-03",
+    "text": "听着就挺累的",
+    "function": "empathy",
+    "synonym_group": "empathy-fatigue-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "来回搬东西，今天真累"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "连续站了好久，腿都累了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": true,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "fatigue"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "light_fatigue",
+      "source_seed_keys": [
+        "draft500-light_fatigue-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-04",
+    "text": "确实挺累的",
+    "function": "empathy",
+    "synonym_group": "empathy-fatigue-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "来回搬东西，今天真累"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "连续站了好久，腿都累了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": true,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "fatigue"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "light_fatigue",
+      "source_seed_keys": [
+        "draft500-light_fatigue-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-05",
+    "text": "听着挺辛苦的",
+    "function": "empathy",
+    "synonym_group": "empathy-fatigue-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "来回搬东西，今天真累"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-fatigue",
+        "messages": [
+          {
+            "role": "them",
+            "text": "连续站了好久，腿都累了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": true,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "fatigue"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "light_fatigue",
+      "source_seed_keys": [
+        "draft500-light_fatigue-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-06",
+    "text": "这确实挺烦的",
+    "function": "empathy",
+    "synonym_group": "empathy-frustration-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-frustration",
+        "messages": [
+          {
+            "role": "them",
+            "text": "事情反复改来改去，挺烦的"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-frustration",
+        "messages": [
+          {
+            "role": "them",
+            "text": "花了好久还是没弄明白，有点受挫"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "frustration"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "work_frustration",
+      "source_seed_keys": [
+        "draft500-work_frustration-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-07",
+    "text": "听着挺烦的",
+    "function": "empathy",
+    "synonym_group": "empathy-frustration-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-frustration",
+        "messages": [
+          {
+            "role": "them",
+            "text": "事情反复改来改去，挺烦的"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-frustration",
+        "messages": [
+          {
+            "role": "them",
+            "text": "花了好久还是没弄明白，有点受挫"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "frustration"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "work_frustration",
+      "source_seed_keys": [
+        "draft500-work_frustration-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-08",
+    "text": "确实不容易",
+    "function": "empathy",
+    "synonym_group": "empathy-frustration-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-frustration",
+        "messages": [
+          {
+            "role": "them",
+            "text": "事情反复改来改去，挺烦的"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-frustration",
+        "messages": [
+          {
+            "role": "them",
+            "text": "花了好久还是没弄明白，有点受挫"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "frustration"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "work_frustration",
+      "source_seed_keys": [
+        "draft500-work_frustration-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-empathy-09",
+    "text": "这事挺闹心",
+    "function": "empathy",
+    "synonym_group": "empathy-frustration-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-empathy-frustration",
+        "messages": [
+          {
+            "role": "them",
+            "text": "事情反复改来改去，挺烦的"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-empathy-frustration",
+        "messages": [
+          {
+            "role": "them",
+            "text": "花了好久还是没弄明白，有点受挫"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "frustration"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "work_frustration",
+      "source_seed_keys": [
+        "draft500-work_frustration-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-01",
+    "text": "好耶",
+    "function": "joy",
+    "synonym_group": "joy-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-02",
+    "text": "真好呀",
+    "function": "joy",
+    "synonym_group": "joy-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-03",
+    "text": "听着就开心",
+    "function": "joy",
+    "synonym_group": "joy-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-04",
+    "text": "这也太好了",
+    "function": "joy",
+    "synonym_group": "joy-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-05",
+    "text": "挺开心的事",
+    "function": "joy",
+    "synonym_group": "joy-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-06",
+    "text": "好开心呀",
+    "function": "joy",
+    "synonym_group": "joy-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-07",
+    "text": "真不错呀",
+    "function": "joy",
+    "synonym_group": "joy-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-08",
+    "text": "确实开心",
+    "function": "joy",
+    "synonym_group": "joy-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-joy-09",
+    "text": "这下开心啦",
+    "function": "joy",
+    "synonym_group": "joy-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-joy0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "买到心仪的小挂件了，开心"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-joy1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "今天遇到一件让我很满足的小事"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "positive_share",
+        "achievement"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "joyful_share",
+      "source_seed_keys": [
+        "draft500-joyful_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-01",
+    "text": "有意思诶",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-02",
+    "text": "还挺有意思",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-03",
+    "text": "有点意思",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-04",
+    "text": "挺新鲜的",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-05",
+    "text": "好有趣",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-06",
+    "text": "还蛮有趣的",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-07",
+    "text": "这个挺有趣",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-08",
+    "text": "听着挺新鲜",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-interest-09",
+    "text": "蛮有意思的",
+    "function": "interest",
+    "synonym_group": "interest-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-interest0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚看到一只小鸟在窗沿跳来跳去，挺有意思"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-interest1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "旧街巷的店招形状好特别"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "observation",
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "interest_share",
+      "source_seed_keys": [
+        "draft500-interest_share-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-01",
+    "text": "哇",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-02",
+    "text": "哇哦",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-03",
+    "text": "哇，真的诶",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-04",
+    "text": "哇塞",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-05",
+    "text": "诶，还真是",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-06",
+    "text": "没想到诶",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-07",
+    "text": "哇，有点惊喜",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-08",
+    "text": "这倒挺新鲜",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-surprise-09",
+    "text": "有点意外诶",
+    "function": "surprise",
+    "synonym_group": "surprise-everyday-2",
+    "tone": "日常",
+    "intensity": 2,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-surprise0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "没想到街角居然有个小型露天展览"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-surprise1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "刚好撞见两个长得一样的气球，太巧了"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "unexpected"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "daily_observation",
+      "source_seed_keys": [
+        "draft500-daily_observation-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-01",
+    "text": "能理解",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-02",
+    "text": "可以理解",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-03",
+    "text": "确实能理解",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-04",
+    "text": "这想法挺好",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-05",
+    "text": "挺有道理",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-06",
+    "text": "蛮有道理的",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-07",
+    "text": "各有各的喜欢",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-08",
+    "text": "按喜好来挺好",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-preference-09",
+    "text": "这么想也挺好",
+    "function": "preference",
+    "synonym_group": "preference-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-preference0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我更喜欢慢一点的生活节奏"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-preference1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "比起热闹，我更爱安静的场所"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "preference"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "agree_preference",
+      "source_seed_keys": [
+        "draft500-agree_preference-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-01",
+    "text": "好，回头聊",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-02",
+    "text": "回头聊呀",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-03",
+    "text": "那先这样",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-04",
+    "text": "下次再聊",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-05",
+    "text": "好呀，回聊",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-06",
+    "text": "嗯，回头聊",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-07",
+    "text": "那就下次聊",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-08",
+    "text": "好，之后聊",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-close-09",
+    "text": "好呀，先这样",
+    "function": "close",
+    "synonym_group": "close-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-close0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我去收拾东西了，回头聊"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-close1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "我先出门办事，之后再说"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": true,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "closing"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "close",
+      "source_seed_keys": [
+        "draft500-close-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-01",
+    "text": "嗨",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-02",
+    "text": "哈喽",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-03",
+    "text": "你好呀",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-04",
+    "text": "嗨嗨",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-05",
+    "text": "哈喽呀",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-06",
+    "text": "嗨呀",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-07",
+    "text": "你好你好",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-08",
+    "text": "嗨，来了呀",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  },
+  {
+    "id": "short-greeting-09",
+    "text": "嘿，你好",
+    "function": "greeting",
+    "synonym_group": "greeting-everyday-1",
+    "tone": "日常",
+    "intensity": 1,
+    "suitable_examples": [
+      {
+        "family_id": "corpus-greeting0",
+        "messages": [
+          {
+            "role": "them",
+            "text": "嗨，来打个招呼"
+          }
+        ]
+      },
+      {
+        "family_id": "corpus-greeting1",
+        "messages": [
+          {
+            "role": "them",
+            "text": "哈喽，好久不见"
+          }
+        ]
+      }
+    ],
+    "constraints": {
+      "commitment": false,
+      "adds_personal_fact": false,
+      "prohibit_substantive_task": true,
+      "prohibit_risk": true,
+      "requires_explicit_achievement": false,
+      "requires_explicit_fatigue": false,
+      "requires_current_closing": false,
+      "requires_partner_thanks": false,
+      "no_added_question_or_advice": true,
+      "allowed_partner_acts": [
+        "greeting"
+      ]
+    },
+    "composition_role": "standalone",
+    "review_status": "ai_draft",
+    "origin": {
+      "source_csv_sha256": "c227637a4324bd5c9d276d47c3f2c0cb6364d21638f4dabec4e9e891afdc760f",
+      "source_scene": "greeting",
+      "source_seed_keys": [
+        "draft500-greeting-01"
+      ],
+      "adaptation": "AI-shortening/rewrite, not claimed verbatim or human confirmed"
+    }
+  }
+]

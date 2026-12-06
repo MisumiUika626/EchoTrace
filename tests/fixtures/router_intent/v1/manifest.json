@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "author": "Codex authored; independent human annotation review pending",
+  "near_duplicate_review": "agent static review: 7 initial warnings; 6 reference/calibration examples replaced before any model requests; rerun found no warnings; independent human review pending",
+  "corpus_origin": "2026-12-02-start/corpus.json",
+  "limitations": [
+    "agent-authored synthetic examples; not independent human labels",
+    "human annotation review and all fast-output reviews required before acceptance"
+  ],
+  "files": {
+    "blind.jsonl": "98fd3741c0f114a9cbf14ea035243fd456bd00761696d38a9fb5ee89ee2c6dca",
+    "reference.jsonl": "1dc4c3054155a8c5fdc35f88d24fce4027cf2cc00629a1f0f47b4c727a087905",
+    "corpus.json": "090e19bc29105a58463fcf0956afa2b73724c8b1b1dc8e70cec6a8bfbf03ab57",
+    "calibration.jsonl": "6a7af8cffa0493aed3cc55d8d8a57146605a1e3643e5bb8dceb6c53f554dbdf4"
+  },
+  "annotation_status": "independent_human_review_pending",
+  "calibration_contexts": "10 ordered multi-turn/draft cases plus one explicitly pasted role case, before final model calibration"
+}

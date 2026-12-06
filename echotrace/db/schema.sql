@@ -67,4 +67,16 @@ CREATE TABLE IF NOT EXISTS polite_library (
  text TEXT NOT NULL, reminder TEXT NOT NULL DEFAULT '', source TEXT NOT NULL CHECK(source IN ('builtin','user')),
  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)), created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS polite_library_scene_enabled ON polite_library(scene,enabled,id);
+CREATE TABLE IF NOT EXISTS polite_embeddings (
+ entry_id INTEGER NOT NULL REFERENCES polite_library(id) ON DELETE CASCADE,
+ model TEXT NOT NULL, content_hash TEXT NOT NULL, dimensions INTEGER NOT NULL,
+ embedding BLOB NOT NULL, updated_at INTEGER NOT NULL,
+ PRIMARY KEY(entry_id,model));
+CREATE TABLE IF NOT EXISTS router_metrics (
+ id INTEGER PRIMARY KEY, contact_id INTEGER REFERENCES contacts(id) ON DELETE CASCADE,
+ route TEXT NOT NULL, reason TEXT NOT NULL, candidate_ids JSON NOT NULL,
+ selector_ms REAL NOT NULL, cloud_calls INTEGER NOT NULL,
+ cloud_prompt_tokens INTEGER, cloud_completion_tokens INTEGER, api_cost REAL,
+ latency_ms REAL NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS router_metrics_created ON router_metrics(created_at,id);
 PRAGMA user_version=1;

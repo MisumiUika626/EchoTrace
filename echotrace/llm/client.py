@@ -11,6 +11,7 @@ from echotrace.distill.source_text import authored_text
 from echotrace.llm.budget import allowance
 from echotrace.llm.nuwa_skill import nuwa_instructions
 from echotrace.llm.schemas import SCHEMAS
+from echotrace.llm.usage import record_cloud_call, record_provider_usage
 from echotrace.util import AppError, dumps, now, read_json, write_json
 
 
@@ -353,6 +354,7 @@ class LLMClient:
                 document, response = None, None
                 try:
                     async with asyncio.timeout(settings["timeout"]):
+                        record_cloud_call()
                         response = await client.post(settings["base_url"].rstrip("/") + "/chat/completions", json=request,
                                                      headers={"Authorization": "Bearer " + settings["api_key"]})
                     if response.status_code in (401, 403):
@@ -367,6 +369,7 @@ class LLMClient:
                     body = response.json()
                     raw = body["choices"][0]["message"]["content"] or ""
                     usage = body.get("usage", {})
+                    record_provider_usage(usage)
                     input_n = usage.get("prompt_tokens", estimate_tokens(request["messages"]))
                     output_n = usage.get("completion_tokens", estimate_tokens(raw))
                     self.db.execute("INSERT INTO token_usage(job_id,model,stage,prompt_tokens,completion_tokens,total_tokens,created_at) VALUES(?,?,?,?,?,?,?)",

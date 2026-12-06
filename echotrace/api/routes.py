@@ -172,6 +172,21 @@ async def polite_suggestions(request: Request, payload: PoliteSuggestionInput):
     return ok(services(request).polite_library.suggest(payload.text, payload.scene, payload.limit))
 
 
+@router.post("/contacts/{cid}/router/decide")
+async def router_decide(request: Request, cid: int, payload: AdviceInput):
+    decision = await services(request).reply_router.decide(
+        cid, payload.model_dump(exclude_none=True))
+    return ok({key: value for key, value in decision.items() if key != "selected"})
+
+
+@router.get("/router/metrics")
+async def router_metrics(request: Request, limit: int = Query(default=100, ge=1, le=500)):
+    rows = services(request).db.rows("SELECT * FROM router_metrics ORDER BY id DESC LIMIT ?", (limit,))
+    for row in rows:
+        row["candidate_ids"] = json.loads(row["candidate_ids"])
+    return ok(rows)
+
+
 @router.get("/settings")
 async def settings(request: Request):
     s = services(request)
@@ -609,7 +624,9 @@ async def quotes_export(request: Request, cid: int, format: str = "jsonl"):
 
 @router.post("/contacts/{cid}/advisor")
 async def advise(request: Request, cid: int, payload: AdviceInput):
-    return ok(await services(request).advisor.advise(cid, payload.model_dump(exclude_none=True)))
+    state = services(request)
+    return ok(await state.reply_router.route_or_fallback(
+        cid, payload.model_dump(exclude_none=True), state.advisor.advise))
 
 
 @router.post("/contacts/{cid}/chat")

@@ -61,6 +61,21 @@ python3 -m venv .venv
 
 本机运行时数据目录默认位于**启动时所在目录**下的 `data/`；请固定启动目录或显式指定 `--data-dir`。WSL 与 Windows 本机运行如果使用不同数据目录，不会自动共享聊天和人物 Skill。Linux/WSL 本机运行不需要 Docker；若选择上面的 Docker Compose 方式，使用的是容器内独立的 Python 环境。
 
+### Linux 本地回复 Router / Ollama
+
+已有 Linux Ollama 与 `qwen3:0.6b`、`qwen3-embedding:0.6b` 时，在项目根目录运行 `bash scripts/start_ollama_linux.sh`，固定监听 `127.0.0.1:11435`。请将 Linux Ollama 安装目录加入 PATH；该脚本不安装或下载模型。EchoTrace Router 需另行配置该地址和两个模型名。
+
+启动与配置见 [Linux Ollama 说明](docs/verification/router-local-2026-12-02.md#linux--wsl-ollama-启动方式)。Router 现增加保守准入，只有明确支持的低风险日常互动才尝试本地候选；任务、疑问和不确定输入回退原 Advisor。修复后真实本机验收 15/15 通过，范围与限制见 [准入修复记录](docs/verification/router-admission-2026-12-02.md)；真实 DeepSeek 回退仍未执行。
+
+### Q1 本地意图分类（可选）
+
+在 **设置 → 模型服务 → 本地意图分类** 打开 **启用 Q1 小模型**，然后保存。开关默认关闭，保存后下一次回复建议生效。API 可通过 `PUT /api/settings` 写入 `{"router":{"q1_enabled":true}}`。
+
+源码版可在 EchoTrace 的 Python 环境安装 `python -m pip install -e '.[q1]'`。运行需要第一轮冻结的 Q1 adapter 和与其匹配的 Qwen3-0.6B 基座。基座路径以 Q1 归档的 `model-download.json` 为默认值。移动基座后，启动时用 `ECHOTRACE_Q1_BASE_DIR` 指向本地目录。独立安装时，用 `ECHOTRACE_Q1_PILOT_DIR` 指向本地的 `2026-12-03-lora-pilot` 归档目录，其中需包含原始 `adapter-seed11` 权重。模型在首次符合条件的请求中加载，并校验文件指纹。CPU 环境可在启动前设置 `OMP_NUM_THREADS=4` 和 `MKL_NUM_THREADS=4`。
+
+可在对话求助里粘贴一条对方原话，或在最新归档消息来自对方时填写草稿。原有隐私和风险检查先执行。Q1 判断可接话后，继续使用现有 Ollama 检索和选句；分类拒判、超时或模型不可用时，交给常规 Advisor。训练与评估入口见[小模型离线实验](experiments/small_models/README.md)。
+
+
 ## 先体验虚构样例
 
 仓库自带 5,000 条完全虚构的消息，包含图片占位、表情、约定、冲突与和解。

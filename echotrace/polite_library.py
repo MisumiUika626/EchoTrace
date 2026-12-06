@@ -135,7 +135,8 @@ class PoliteLibrary:
         normalized = (text or "").strip()
         if not normalized:
             return self._fallback(limit)
-        risk = self._detect_risk(normalized)
+        classification = self.classify(normalized)
+        risk = classification["risk"]
         if risk:
             choices = SAFETY_CANDIDATES.get(risk, SAFETY_CANDIDATES["default"])
             candidates = [
@@ -144,12 +145,19 @@ class PoliteLibrary:
                 for value, reminder in choices[:max(1, min(int(limit), 20))]
             ]
             return {"label": LABEL, "scene": "safety", "matched": False, "risk": risk, "candidates": candidates}
-        selected = scene if scene in SCENES else self._detect_scene(normalized)
+        selected = scene if scene in SCENES else classification["scene"]
         if selected:
             candidates = self.list_entries(scene=selected, enabled=True)[:max(1, min(int(limit), 20))]
             if candidates:
                 return {"label": LABEL, "scene": selected, "matched": True, "risk": None, "candidates": candidates}
         return self._fallback(limit)
+
+    @classmethod
+    def classify(cls, text):
+        """Return a side-effect-free routing hint for the general corpus."""
+        normalized = (text or "").strip()
+        return {"risk": cls._detect_risk(normalized) if normalized else None,
+                "scene": cls._detect_scene(normalized) if normalized else None}
 
     @staticmethod
     def _fallback(limit):

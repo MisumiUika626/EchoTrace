@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.24", "psutil>=6", "ruff>=0.9", "build>=1"]
 semantic = ["sentence-transformers>=3"]
+q1 = ["torch>=2.7,<3", "transformers==4.57.3", "peft==0.17.1"]
 
 [project.scripts]
 echotrace = "echotrace.cli:main"
