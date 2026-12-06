@@ -41,7 +41,7 @@ export const t = {
   help: '帮我想回复', sendSimulation: '开始模拟', thinkingNow: '正在结合历史思考…', keyboard: 'Ctrl + Enter 求助',
   clarificationRound: '补问', clarificationAnswer: '补充你的真实信息', continueAdvice: '根据补充重新生成',
   editableDraft: '待编辑草稿', editableDraftNote: '仍缺少必要的本人信息。请先填写占位符，再决定是否发送。',
-  safe: '稳妥型', warm: '升温推进型', honest: '真实自我型', why: '为什么这样说', reaction: '可能的反应', risk: '需要留意', followUp: '下一句怎么接',
+  safe: '稳妥型', warm: '亲切回应', honest: '直接表达', why: '为什么这样说', reaction: '可能的反应', risk: '需要留意', followUp: '下一句怎么接',
   copy: '复制', copied: '已复制', toDraft: '放入草稿', adopt: '采用了', favorite: '收藏', favorites: '我的话术库', avoid: '尽量避免', noFavorites: '收藏的回复会出现在这里',
   idleHint: '要不要帮你想一句？', dismiss: '暂时不用', versionTitle: '每一次理解，都有迹可循', versionNote: '增量蒸馏复用未变化的分片，回滚保留所有版本与原始聊天。',
   active: '当前版本', rollback: '回滚到此版本', rollbackConfirm: '切换当前档案到此版本？原始消息与其他版本仍保留。', compare: '比较版本', noVersions: '完成首次蒸馏后，这里会留下第一个版本。',
